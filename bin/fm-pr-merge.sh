@@ -212,8 +212,11 @@
 # pr= must equal the requested canonical URL,
 # unless that bound PR has already merged - proven by its recorded merge
 # notification - in which case the task's next PR is accepted so several PRs
-# from one task can each merge in turn; while the bound PR is still unmerged a
-# different URL is refused. Auto-merge (--auto), a protection bypass
+# from one task can each merge in turn. A GitHub PR recorded as executor_bounced_pr=
+# by fm-executor-bounce.sh may also be replaced when that exact bound PR reads
+# CLOSED with no mergedAt and the replacement's headRefName equals the task's
+# recorded branch (fm/<id> for legacy records). Every other mismatch refuses.
+# Auto-merge (--auto), a protection bypass
 # (--admin), and branch
 # deletion (--delete-branch, -d and short-flag clusters, and GitLab's
 # --remove-source-branch) are refused by default; --attended-override, parsed
@@ -1595,6 +1598,28 @@ refuse_github_queue_while_away() {
   return 2
 }
 
+# Keep the requested URL's parsed identity intact, including on failed reads.
+recorded_bounce_allows_rebinding() (
+  local existing=$1 bounced branch old_json new_json
+  [ "$PROVIDER" = github ] || return 1
+  bounced=$(grep '^executor_bounced_pr=' "$META" | tail -1 | cut -d= -f2- || true)
+  [ "$bounced" = "$existing" ] || return 1
+  fm_pr_url_parse "$existing" || return 1
+  [ "$FM_PR_PROVIDER" = github ] && [ "$FM_PR_HOST" = "$PR_HOST" ] \
+    && [ "$FM_PR_PATH" = "$PR_PATH" ] || return 1
+  old_json=$(gh pr view "$FM_PR_NUMBER" --repo "$FM_PR_OWNER/$FM_PR_REPO" \
+    --json state,mergedAt 2>/dev/null) || return 1
+  printf '%s' "$old_json" | jq -e \
+    'type == "object" and .state == "CLOSED" and has("mergedAt") and .mergedAt == null' \
+    >/dev/null 2>&1 || return 1
+  branch=$(grep '^branch=' "$META" | tail -1 | cut -d= -f2- || true)
+  branch=${branch:-fm/$ID}
+  new_json=$(gh pr view "$PR_NUMBER" --repo "$PR_OWNER/$PR_REPO" \
+    --json headRefName 2>/dev/null) || return 1
+  printf '%s' "$new_json" | jq -e --arg branch "$branch" \
+    'type == "object" and .headRefName == $branch' >/dev/null 2>&1
+)
+
 require_recorded_pr_identity() {
   local existing
   existing=$(grep '^pr=' "$META" | tail -1 | cut -d= -f2- || true)
@@ -1605,6 +1630,9 @@ require_recorded_pr_identity() {
   if ( fm_pr_url_parse "$existing" \
     && fm_pr_poll_merge_already_notified "$STATE" "$ID" \
       "$FM_PR_PROVIDER" "$FM_PR_HOST" "$FM_PR_PATH" "$FM_PR_NUMBER" ); then
+    return 0
+  fi
+  if recorded_bounce_allows_rebinding "$existing"; then
     return 0
   fi
   echo "error: task $ID is bound to $existing, not $URL" >&2

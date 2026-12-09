@@ -2,7 +2,8 @@
 # fm-executor-bounce.sh - bounce one executor pull request (the executor-dispatch
 # skill's BOUNCE verdict): close it with firstmate's actionable review comment,
 # keep its remote branch (the closed pull request and branch preserve the exact
-# diff the re-scope references), and move a foreman-onboarded issue through
+# diff the re-scope references), record executor_bounced_pr=<canonical URL> in
+# task metadata after closing it so fm-pr-merge.sh can verify a relaunch, and move a foreman-onboarded issue through
 # foreman-status's bounce transition.
 #
 # Usage: fm-executor-bounce.sh <task-id> <pr-url> <comment-file>
@@ -44,6 +45,8 @@ esac
 . "$SCRIPT_DIR/fm-pr-lib.sh"
 # shellcheck source=bin/fm-executor-lib.sh
 . "$SCRIPT_DIR/fm-executor-lib.sh"
+# shellcheck source=bin/fm-wake-lib.sh
+. "$SCRIPT_DIR/fm-wake-lib.sh"
 
 die() { echo "error: $*" >&2; exit 1; }
 
@@ -53,12 +56,22 @@ ID=$1 URL=$2 COMMENT_FILE=$3
 fm_pr_task_id_valid "$ID" || die "invalid task id '$ID'"
 META="$STATE/$ID.meta"
 [ -f "$META" ] && [ ! -L "$META" ] || die "no task record for $ID at $META"
+META_LOCK=$(fm_meta_lock_path "$META") || die "cannot resolve task metadata lock"
+fm_lock_acquire_wait "$META_LOCK" || die "cannot lock task metadata"
+META_TMP=
+cleanup() {
+  [ -z "$META_TMP" ] || rm -f -- "$META_TMP"
+  fm_lock_release "$META_LOCK" || true
+}
+trap cleanup EXIT
+[ -f "$META" ] && [ ! -L "$META" ] || die "task record became unavailable"
 [ "$(fm_meta_get "$META" kind)" = executor ] || die "$ID is not an executor task; bounce applies only to executor pull requests"
 ISSUE=$(fm_meta_get "$META" issue)
 fm_executor_issue_valid "$ISSUE" || die "$ID records no valid issue="
 PROJ=$(fm_meta_get "$META" project)
 [ -n "$PROJ" ] && [ -d "$PROJ" ] || die "$ID's recorded project '${PROJ:-none}' is missing"
 fm_pr_url_parse "$URL" && [ "$FM_PR_PROVIDER" = github ] || die "'$URL' is not a GitHub pull-request URL"
+URL=$FM_PR_URL
 [ -f "$COMMENT_FILE" ] && [ -s "$COMMENT_FILE" ] || die "the review comment file '$COMMENT_FILE' is missing or empty; the comment is what the re-scope works from"
 
 FOREMAN=0
@@ -77,6 +90,18 @@ PR_HEAD=${PR_FACTS#*$'\t'}
 
 (cd "$PROJ" && gh pr close "$URL" --comment "$(cat "$COMMENT_FILE")") >/dev/null \
   || die "gh could not close $URL; nothing was relabelled"
+
+# Publish only after a successful close; a failed write leaves rebinding refused.
+META_TMP=$(mktemp "$STATE/.executor-bounce.XXXXXX") \
+  || die "$URL was closed, but its bounce could not be recorded"
+if ! awk '$0 !~ /^executor_bounced_pr=/' "$META" > "$META_TMP" \
+  || ! printf 'executor_bounced_pr=%s\n' "$URL" >> "$META_TMP" \
+  || ! chmod 600 "$META_TMP" \
+  || ! mv -f -- "$META_TMP" "$META"; then
+  die "$URL was closed, but its bounce could not be recorded"
+fi
+META_TMP=
+fm_lock_release "$META_LOCK" || die "$URL was closed, but its metadata lock could not be released"
 
 if [ "$FOREMAN" -eq 0 ]; then
   echo "bounced $ID pr=$URL"

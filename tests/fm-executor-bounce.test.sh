@@ -33,9 +33,9 @@ case " \$* " in
   *" api user "*) echo captain ;;
   *" repo view "*) echo '$owner/proj' ;;
   *" pr view "*) printf '%s\t%s\n' '$prstate' '$prhead' ;;
-  *" pr close "*) exit 0 ;;
+  *" pr close "*) [ ! -f '$dir/close-fails' ] ;;
   *" issue view "*"--json labels"*) cat '$dir/labels' ;;
-  *" issue edit "*) exit 0 ;;
+  *" issue edit "*) [ ! -f '$dir/label-fails' ] ;;
   *) exit 1 ;;
 esac
 SH
@@ -91,6 +91,7 @@ test_plain_project_writes_no_label() {
   expect_code 0 "$rc" "a plain-project bounce should succeed: $out"
   [ "$out" = "bounced ex1 pr=$URL" ] || fail "unexpected outcome line: $out"
   closed "$dir" || fail "the pull request must be closed"
+  assert_grep "executor_bounced_pr=$URL" "$dir/state/ex1.meta" "successful bounce must durably record its PR"
   ! grep -q '^issue edit' "$dir/gh.log" || fail "a project without .foreman.local gets no label write"
   pass "a project without .foreman.local closes the PR and writes no label"
 }
@@ -103,6 +104,7 @@ test_refusals_close_nothing() {
   expect_code 1 "$rc" "a pull request on another branch must be refused"
   assert_contains "$out" "not ex1's branch fm/ex1" "the refusal names the head mismatch"
   ! closed "$dir" || fail "a head mismatch must close nothing"
+  assert_no_grep 'executor_bounced_pr=' "$dir/state/ex1.meta" "refusal must not authorize rebinding"
 
   dir=$(make_case not-open 'in-progress' executor captain MERGED)
   out=$(run_bounce "$dir"); rc=$?
@@ -133,3 +135,23 @@ test_first_bounce_replans
 test_second_bounce_escalates
 test_plain_project_writes_no_label
 test_refusals_close_nothing
+
+# Closing and metadata publication precede optional label updates.
+test_bounce_record_tracks_close_result() {
+  local dir out rc
+  dir=$(make_case failed-close in-progress)
+  touch "$dir/close-fails"
+  out=$(run_bounce "$dir"); rc=$?
+  expect_code 1 "$rc" "failed close must refuse: $out"
+  assert_no_grep 'executor_bounced_pr=' "$dir/state/ex1.meta" "failed close must leave no bounce authority"
+
+  dir=$(make_case failed-label in-progress)
+  onboard "$dir"
+  touch "$dir/label-fails"
+  out=$(run_bounce "$dir"); rc=$?
+  expect_code 1 "$rc" "failed label must report failure: $out"
+  assert_grep "executor_bounced_pr=$URL" "$dir/state/ex1.meta" "successful close must remain recorded despite label failure"
+  pass "bounce authority records a successful close, independently of label updates"
+}
+
+test_bounce_record_tracks_close_result
