@@ -1,0 +1,27 @@
+# config/codex-accounts and config/claude-accounts each declare: ordinary
+$ fm-spawn.sh exec-b $LAB/projects/demo --executor --issue 7 --yolo on --harness codex --backend tmux    (no --account)
+fm-gate-refuse: gate agent lifecycle permitted only against lab home $LAB
+error: config/codex-accounts declares 1 Codex accounts, so a Codex ship, scout, or executor launch must name one with --account; bin/fm-codex-account-quota.sh measures each, and Firstmate never picks a default
+exit=1
+
+$ ... same with --harness claude (no --account)
+fm-gate-refuse: gate agent lifecycle permitted only against lab home $LAB
+error: config/claude-accounts declares 1 Claude accounts, so a Claude ship, scout, or executor launch must name one with --account; bin/fm-claude-account-quota.sh measures each, and Firstmate never picks a default
+exit=1
+
+$ ... --harness codex --account /nonexistent
+fm-gate-refuse: gate agent lifecycle permitted only against lab home $LAB
+error: account '/nonexistent' is not declared in config/codex-accounts; name a declared entry with --account
+exit=1
+
+$ ... --closes 9 on an executor spawn
+fm-gate-refuse: gate agent lifecycle permitted only against lab home $LAB
+error: --closes applies only to ship spawns; an executor closes its --issue
+exit=1
+
+--- lab state after refusals (no worktree / meta records expected):
+$LAB/projects/demo 0798206 [main]
+
+$ fm-spawn.sh sm1 --harness claude --backend tmux --secondmate   (claude-accounts declared, no per-mate pin)
+error: config/claude-accounts chooses accounts for ships, scouts, and executors only; secondmate sm1 needs its own pin in config/secondmate-accounts/sm1/claude-account
+exit=1

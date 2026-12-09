@@ -1,0 +1,5 @@
+HEAD 140c24871a31764a99b1ed88ada84902b4a1b823
+parents of merge 140cca47: 140cca479bb3e657abc801610af70fb98c794bf7 e4e6f2c1db3855013d1108d01738b70885ce90f3 c573a7055aef413f0d256490085669f91267bea1
+upstream tip c573a705 is ancestor of HEAD: yes
+fork tip e4e6f2c1 is ancestor of HEAD: yes
+commits reachable from c573a705 not from e4e6f2c1 (non-merge): 102

@@ -1,0 +1,23 @@
+$ fm-brief.sh scout-a --scout            # upstream #8067: scout without repo positional
+scaffolded: $LAB/data/scout-a/brief.md (scout; replace {TASK} and {FIRSTMATE_SPEC})
+exit=0
+
+$ fm-brief.sh exec-a --executor --issue 7   # fork guard: executor still requires repo
+error: executor briefs require a repository: fm-brief.sh <task-id> <repo-name> --executor --issue <N>
+exit=1
+
+$ fm-brief.sh exec-b demo --executor --issue 7 --verify "true"
+scaffolded: $LAB/data/exec-b/brief.md (executor, issue=7)
+exit=0
+
+$ fm-brief.sh ship-a demo --mode no-mistakes --closes 42   # upstream #8517
+scaffolded: $LAB/data/ship-a/brief.md (ship, mode=no-mistakes; replace {TASK} and {FIRSTMATE_SPEC})
+exit=0
+
+$ fm-brief.sh exec-c demo --executor --issue 7 --closes 9   # refused
+error: --closes applies only to ship briefs; a scout publishes nothing and a charter is not a delivery contract
+exit=1
+
+--- grep delivery contract lines in written briefs
+$LAB/data/ship-a/brief.md:Delivery contract: mode=no-mistakes closes=42
+$LAB/data/exec-b/brief.md:Delivery contract: kind=executor issue=7
