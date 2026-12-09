@@ -1600,7 +1600,9 @@ refuse_github_queue_while_away() {
 
 # Keep the requested URL's parsed identity intact, including on failed reads.
 recorded_bounce_allows_rebinding() (
-  local existing=$1 bounced branch old_json new_json
+  local existing=$1 bounced branch old_json old_head new_json
+  local head_fields=headRefName,headRepository,headRepositoryOwner
+  local head_repo='if (.headRepositoryOwner.login | type) == "string" and (.headRepository.name | type) == "string" then "\(.headRepositoryOwner.login)/\(.headRepository.name)" | ascii_downcase else null end'
   [ "$PROVIDER" = github ] || return 1
   bounced=$(grep '^executor_bounced_pr=' "$META" | tail -1 | cut -d= -f2- || true)
   [ "$bounced" = "$existing" ] || return 1
@@ -1608,16 +1610,17 @@ recorded_bounce_allows_rebinding() (
   [ "$FM_PR_PROVIDER" = github ] && [ "$FM_PR_HOST" = "$PR_HOST" ] \
     && [ "$FM_PR_PATH" = "$PR_PATH" ] || return 1
   old_json=$(gh pr view "$FM_PR_NUMBER" --repo "$FM_PR_OWNER/$FM_PR_REPO" \
-    --json state,mergedAt 2>/dev/null) || return 1
-  printf '%s' "$old_json" | jq -e \
-    'type == "object" and .state == "CLOSED" and has("mergedAt") and .mergedAt == null' \
-    >/dev/null 2>&1 || return 1
+    --json "state,mergedAt,$head_fields" 2>/dev/null) || return 1
+  old_head=$(printf '%s' "$old_json" | jq -er \
+    "select(type == \"object\" and .state == \"CLOSED\" and has(\"mergedAt\") and .mergedAt == null) | $head_repo" \
+    2>/dev/null) || return 1
   branch=$(grep '^branch=' "$META" | tail -1 | cut -d= -f2- || true)
   branch=${branch:-fm/$ID}
   new_json=$(gh pr view "$PR_NUMBER" --repo "$PR_OWNER/$PR_REPO" \
-    --json headRefName 2>/dev/null) || return 1
-  printf '%s' "$new_json" | jq -e --arg branch "$branch" \
-    'type == "object" and .headRefName == $branch' >/dev/null 2>&1
+    --json "$head_fields" 2>/dev/null) || return 1
+  printf '%s' "$new_json" | jq -e --arg branch "$branch" --arg head "$old_head" \
+    "type == \"object\" and .headRefName == \$branch and ($head_repo) == \$head" \
+    >/dev/null 2>&1
 )
 
 require_recorded_pr_identity() {
