@@ -463,7 +463,7 @@ fm_worker_account_select() {
     setting="config/$pin_file"
     [ "$selected_config" = "$config" ] || setting="$selected_config/$pin_file"
     if [ -n "$listed" ] && [ "$selected_config" = "$config" ]; then
-      echo "error: config/$list_file chooses accounts for ships and scouts only; secondmate $mate needs its own pin in config/secondmate-accounts/$mate/$pin_file" >&2
+      echo "error: config/$list_file chooses accounts for ships, scouts, and executors only; secondmate $mate needs its own pin in config/secondmate-accounts/$mate/$pin_file" >&2
       return 1
     fi
     selection=$(fm_worker_account_resolve "$harness" "$selected_config" "$setting") || return 1
