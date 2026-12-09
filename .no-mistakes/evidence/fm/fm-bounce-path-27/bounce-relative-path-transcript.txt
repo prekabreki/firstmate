@@ -1,0 +1,41 @@
+=== BEFORE fix (base b7cc5f17): relative path from FM_HOME
+$ cd $FM_HOME && fm-executor-bounce.sh ex1 <pr-url> review.md
+cat: review.md: No such file or directory
+bounced ex1 pr=https://github.com/captain/proj/pull/12
+exit=0
+gh.log:
+[gh cwd=$LAB/before/proj] pr view https://github.com/captain/proj/pull/12 --json state,headRefName --jq [.state, .headRefName] | @tsv
+[gh cwd=$LAB/before/proj] pr close https://github.com/captain/proj/pull/12 --comment 
+
+=== AFTER fix (96d36061): relative path from FM_HOME
+$ cd $FM_HOME && fm-executor-bounce.sh ex1 <pr-url> review.md
+bounced ex1 pr=https://github.com/captain/proj/pull/12
+exit=0
+gh.log:
+[gh cwd=$LAB/after/proj] pr view https://github.com/captain/proj/pull/12 --json state,headRefName --jq [.state, .headRefName] | @tsv
+[gh cwd=$LAB/after/proj] pr close https://github.com/captain/proj/pull/12 --comment Bounced: verify gate weakened.
+
+=== AFTER: relative path with ./ and a space-containing subdir
+bounced ex1 pr=https://github.com/captain/proj/pull/12
+exit=0
+[gh cwd=$LAB/sp/proj] pr close https://github.com/captain/proj/pull/12 --comment Bounced: spaced path comment.
+
+=== AFTER: relative path with ../ from a subdirectory
+bounced ex1 pr=https://github.com/captain/proj/pull/12
+exit=0
+[gh cwd=$LAB/up/proj] pr close https://github.com/captain/proj/pull/12 --comment Bounced: verify gate weakened.
+
+=== AFTER: absolute path still works
+bounced ex1 pr=https://github.com/captain/proj/pull/12
+exit=0
+[gh cwd=$LAB/abs/proj] pr close https://github.com/captain/proj/pull/12 --comment Bounced: verify gate weakened.
+
+=== AFTER (adversarial): missing relative file is refused, nothing closed
+error: the review comment file '$LAB/miss/nope.md' is missing or empty; the comment is what the re-scope works from
+exit=1
+pr close calls: 0
+
+=== AFTER (adversarial): empty relative file is refused, nothing closed
+error: the review comment file '$LAB/empty/empty.md' is missing or empty; the comment is what the re-scope works from
+exit=1
+pr close calls: 0
