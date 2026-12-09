@@ -9,12 +9,13 @@
 # those contracts are pinned verbatim. An absent tool reports MISSING while a
 # present-but-below-floor tool reports OUTDATED instead. The cases
 # are table-driven over the inputs that vary: whether `treehouse get --help`
-# advertises --lease or treehouse is absent, which (if any) tasks-axi version is
-# on PATH, whether tasks-axi update advertises --archive-body, whether its mv help advertises
-# multi-ID moves, whether quota-axi is on PATH or which version it reports,
-# whether the local backend config opts out of tasks-axi backlog mutations,
-# which no-mistakes version is on PATH, which gh-axi version is on PATH, and
-# which lavish-axi version is on PATH.
+# advertises --lease and --root or treehouse is absent, which treehouse version
+# is on PATH, which (if any) tasks-axi version is on PATH, whether tasks-axi
+# update advertises --archive-body, whether its mv help advertises multi-ID
+# moves, whether quota-axi is on PATH or which version it reports, whether the
+# local backend config opts out of tasks-axi backlog mutations, which
+# no-mistakes version is on PATH, which gh-axi version is on PATH, and which
+# lavish-axi version is on PATH.
 # Dedicated fleet-sync cases pin the computed bootstrap timeout, explicit
 # override, blank-env defaulting, partial-output relay, and pre-launch timeout
 # scan.
@@ -51,7 +52,8 @@ unset TMUX TMUX_PANE HERDR_ENV HERDR_PANE_ID HERDR_SESSION HERDR_SOCKET_PATH PAS
 # case keeps bare BASE_PATH.
 
 # A fake toolchain where every required tool is present and gh is authenticated.
-# treehouse's `get --help` advertises --lease only when FM_FAKE_TREEHOUSE_LEASE_HELP=1.
+# treehouse's `get --help` advertises --lease and --root only when FM_FAKE_TREEHOUSE_LEASE_HELP=1,
+# and --lease alone when it is lease-only.
 make_fake_toolchain() {
   local dir=$1 fakebin
   fakebin=$(fm_fakebin "$dir")
@@ -77,11 +79,13 @@ SH
   cat > "$fakebin/treehouse" <<'SH'
 #!/usr/bin/env bash
 if [ "${1:-}" = --version ]; then
-  printf '%s\n' "${FM_FAKE_TREEHOUSE_VERSION:-treehouse version v0.4.2 (fake)}"
+  printf '%s\n' "${FM_FAKE_TREEHOUSE_VERSION:-treehouse version v3.1.8 (fake)}"
   exit 0
 fi
 if [ "${1:-}" = get ] && [ "${2:-}" = --help ]; then
   if [ "${FM_FAKE_TREEHOUSE_LEASE_HELP:-}" = 1 ]; then
+    printf '%s\n' 'Usage: treehouse get [--lease] [--lease-holder <holder>] [--root <dir>]'
+  elif [ "${FM_FAKE_TREEHOUSE_LEASE_HELP:-}" = lease-only ]; then
     printf '%s\n' 'Usage: treehouse get [--lease] [--lease-holder <holder>]'
   else
     printf '%s\n' 'Usage: treehouse get'
@@ -325,14 +329,21 @@ test_record_hygiene_archives_old_orphan_status() {
   pass "bootstrap archives an old orphan status log and reports interleaved duplicates"
 }
 
+snapshot_records() {
+  (cd "$1" && find state data ! -type d | LC_ALL=C sort | while IFS= read -r f; do
+    if [ -L "$f" ]; then echo "$f -> $(readlink "$f")"; else echo "$f $(cksum < "$f")"; fi
+  done)
+}
+
 test_record_hygiene_absent_flag_is_inert() {
   local case_dir fakebin out_off out_on before after
   case_dir="$TMP_ROOT/record-hygiene-off"
   fakebin=$(seed_record_hygiene_home "$case_dir")
-  before=$(cd "$case_dir/home" && ls -laR state data)
+  touch -t 202001010000 "$case_dir/home/state" "$case_dir/home/data"
+  before=$(snapshot_records "$case_dir/home")
   out_off=$(PATH="$fakebin:$BASE_PATH" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
     FM_BOOTSTRAP_NETWORK=skip FM_FAKE_TREEHOUSE_LEASE_HELP=1 "$ROOT/bin/fm-bootstrap.sh")
-  after=$(cd "$case_dir/home" && ls -laR state data)
+  after=$(snapshot_records "$case_dir/home")
   assert_not_contains "$out_off" 'RECORD_HYGIENE' "bootstrap reported record hygiene without config/record-hygiene"
   [ "$before" = "$after" ] || fail "bootstrap changed state or data records without config/record-hygiene"
   [ -f "$case_dir/home/state/orphan.status" ] || fail "bootstrap archived an orphan status log without config/record-hygiene"
@@ -439,7 +450,7 @@ SH
 }
 
 # Each row (fields are '^'-separated; the install URL contains a literal '|'):
-#   <label>^<lease 1/0>^<tasks-axi version or ->^<quota 1/0>^<backend or ->^<mode>^<expect>^<notcontains>
+#   <label>^<lease 1/lease-only/0>^<tasks-axi version or ->^<quota 1/0>^<backend or ->^<mode>^<expect>^<notcontains>
 #   mode=empty -> output must be empty (expect/notcontains ignored)
 #   mode=exact -> output must equal <expect>
 #   mode=grep  -> output must contain <expect> (fixed string); <notcontains> must not appear
@@ -516,7 +527,8 @@ test_bootstrap_reporting() {
   done <<'ROWS'
 treehouse --lease support is accepted silently^1^0.2.6^1^manual^empty^^
 absent treehouse reports a missing tool^absent^0.2.6^1^-^grep^MISSING: treehouse (install: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh)^NEEDS_GH_AUTH
-treehouse without --lease reports an upgrade, gh auth is fine^0^0.2.6^1^-^grep^OUTDATED: treehouse (installed: 0.4.2; requires --lease support; upgrade: treehouse update)^NEEDS_GH_AUTH
+treehouse without --lease reports an upgrade, gh auth is fine^0^0.2.6^1^-^grep^OUTDATED: treehouse (installed: 3.1.8; requires --lease and --root support; upgrade: treehouse update)^NEEDS_GH_AUTH
+treehouse with --lease but without --root reports an upgrade^lease-only^0.2.6^1^-^grep^OUTDATED: treehouse (installed: 3.1.8; requires --lease and --root support; upgrade: treehouse update)^NEEDS_GH_AUTH
 compatible tasks-axi is silent by default^1^0.2.6^1^-^empty^^
 missing tasks-axi is required by default^1^-^1^-^exact^MISSING: tasks-axi (install: npm install -g tasks-axi)^
 incompatible tasks-axi reports an upgrade by default^1^0.1.0^1^-^exact^OUTDATED: tasks-axi (installed: 0.1.0; requires 0.2.6; upgrade: npm install -g tasks-axi)^
@@ -598,6 +610,39 @@ older no-mistakes patch reports an upgrade^no-mistakes version v1.45.4 (fake)^ou
 unparseable no-mistakes version reports an upgrade^no-mistakes development build^outdated^unparseable
 ROWS
   pass "bootstrap separates an absent no-mistakes from one below its version floor"
+}
+
+test_treehouse_min_version() {
+  local label version mode installed expect case_dir fakebin base out n
+  n=0
+  while IFS='^' read -r label version mode installed; do
+    [ -n "$label" ] || continue
+    n=$((n + 1))
+    case_dir="$TMP_ROOT/treehouse-min-$n"
+    mkdir -p "$case_dir/home"
+    mkdir -p "$case_dir/home/config"
+    printf '%s\n' manual > "$case_dir/home/config/backlog-backend"
+    fakebin=$(make_fake_toolchain "$case_dir")
+    base=$BASE_PATH
+    out=$(PATH="$fakebin:$base" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
+      FM_FAKE_TREEHOUSE_LEASE_HELP=1 FM_FAKE_TREEHOUSE_VERSION="$version" "$ROOT/bin/fm-bootstrap.sh")
+    case "$mode" in
+      empty)
+        [ -z "$out" ] || fail "$label: expected silence, got: $out" ;;
+      outdated)
+        expect="OUTDATED: treehouse (installed: $installed; requires 3.0.1; upgrade: treehouse update)"
+        [ "$out" = "$expect" ] || fail "$label: expected '$expect', got: $out" ;;
+    esac
+  done <<'ROWS'
+minimum treehouse version is accepted^treehouse version v3.0.1 (fake)^empty^
+newer treehouse patch is accepted^treehouse version v3.1.8 (fake)^empty^
+newer treehouse major is accepted^treehouse version v4.0.0 (fake)^empty^
+older treehouse major reports an upgrade^treehouse version v2.3.0 (fake)^outdated^2.3.0
+older treehouse just below the floor reports an upgrade^treehouse version v2.9.9 (fake)^outdated^2.9.9
+treehouse 3.0.0 reports an upgrade^treehouse version v3.0.0 (fake)^outdated^3.0.0
+unparseable treehouse version reports an upgrade^treehouse development build^outdated^unparseable
+ROWS
+  pass "bootstrap separates a treehouse below 3.0.1 from one at or above its version floor"
 }
 
 test_gh_axi_min_version() {
@@ -860,10 +905,11 @@ make_fake_toolchain_no_tmux() {  # <case-dir> <extra-cli...>
 }
 
 test_session_provider_backends_do_not_require_tmux() {
-  local backend cli case_dir fakebin out
+  local backend cli case_dir fakebin out base
   # herdr/zellij/cmux are session providers only: they require their own CLI, jq,
   # and treehouse, never tmux. With all genuine deps present and tmux absent,
   # bootstrap must be silent.
+  base=$(fm_test_base_path_sans "$BASE_PATH" tmux)
   while IFS='^' read -r backend cli; do
     [ -n "$backend" ] || continue
     case_dir="$TMP_ROOT/$backend-no-tmux"
@@ -871,7 +917,7 @@ test_session_provider_backends_do_not_require_tmux() {
     printf '%s\n' manual > "$case_dir/home/config/backlog-backend"
     printf '%s\n' "$backend" > "$case_dir/home/config/backend"
     fakebin=$(make_fake_toolchain_no_tmux "$case_dir" "$cli")
-    out=$(PATH="$fakebin:$BASE_PATH" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
+    out=$(PATH="$fakebin:$base" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
       REX_BIN_DIR="$case_dir/no-rex-bin-dir" FM_BACKEND_REX_BUNDLE_BIN="$case_dir/no-rex" \
       FM_FAKE_TREEHOUSE_LEASE_HELP=1 "$ROOT/bin/fm-bootstrap.sh")
     [ -z "$out" ] || fail "backend=$backend with tmux absent but its own deps present should be silent, got: $out"
@@ -886,7 +932,7 @@ ROWS
 }
 
 test_session_provider_backends_gate_own_cli_not_tmux() {
-  local backend cli case_dir fakebin out missing
+  local backend cli case_dir fakebin out missing base
   # With the backend's OWN session CLI absent (and tmux also absent), bootstrap
   # must fail closed on the genuine dep and never substitute a false tmux demand.
   while IFS='^' read -r backend cli; do
@@ -897,7 +943,8 @@ test_session_provider_backends_gate_own_cli_not_tmux() {
     printf '%s\n' "$backend" > "$case_dir/home/config/backend"
     # Toolchain has jq + treehouse but NOT the session CLI and NOT tmux.
     fakebin=$(make_fake_toolchain_no_tmux "$case_dir")
-    out=$(PATH="$fakebin:$BASE_PATH" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
+    base=$(fm_test_base_path_sans "$BASE_PATH" tmux "$cli")
+    out=$(PATH="$fakebin:$base" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
       FM_BACKEND_PASEO_BUNDLE_BIN="$case_dir/no-paseo" REX_BIN_DIR="$case_dir/no-rex-bin-dir" \
       FM_BACKEND_REX_BUNDLE_BIN="$case_dir/no-rex" FM_FAKE_TREEHOUSE_LEASE_HELP=1 "$ROOT/bin/fm-bootstrap.sh")
     case "$backend" in
@@ -937,7 +984,7 @@ test_herdr_install_requires_manual_action() {
 }
 
 test_cmux_bundled_cli_satisfies_dependency() {
-  local case_dir fakebin bundle out
+  local case_dir fakebin bundle out base
   case_dir="$TMP_ROOT/cmux-bundled-cli"
   mkdir -p "$case_dir/home/config" "$case_dir/bundle"
   printf '%s\n' manual > "$case_dir/home/config/backlog-backend"
@@ -945,7 +992,8 @@ test_cmux_bundled_cli_satisfies_dependency() {
   fakebin=$(make_fake_toolchain_no_tmux "$case_dir")
   fm_fake_exit0 "$case_dir/bundle" cmux
   bundle="$case_dir/bundle/cmux"
-  out=$(PATH="$fakebin:$BASE_PATH" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
+  base=$(fm_test_base_path_sans "$BASE_PATH" tmux cmux)
+  out=$(PATH="$fakebin:$base" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
     FM_BACKEND_CMUX_BUNDLE_BIN="$bundle" FM_FAKE_TREEHOUSE_LEASE_HELP=1 "$ROOT/bin/fm-bootstrap.sh")
   [ -z "$out" ] || fail "a usable bundled cmux CLI should satisfy bootstrap without a PATH shim, got: $out"
   pass "bootstrap: the bundled cmux CLI satisfies the active backend dependency"
@@ -967,11 +1015,12 @@ test_unknown_backend_reports_invalid_configuration() {
 }
 
 test_json_backends_require_jq_not_tmux() {
-  local backend case_dir fakebin bash_env out
+  local backend case_dir fakebin bash_env out base
   # herdr/zellij/cmux parse their backend's JSON output, so jq is a genuine dep.
   # jq lives in a system BASE_PATH dir on many hosts, so force it missing with a
   # command()/jq() override (the same technique the git-required case uses) to keep
   # the assertion host-independent.
+  base=$(fm_test_base_path_sans "$BASE_PATH" tmux)
   while IFS='^' read -r backend; do
     [ -n "$backend" ] || continue
     case_dir="$TMP_ROOT/$backend-missing-jq"
@@ -994,7 +1043,7 @@ jq() {
   return 127
 }
 SH
-    out=$(PATH="$fakebin:$BASE_PATH" BASH_ENV="$bash_env" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
+    out=$(PATH="$fakebin:$base" BASH_ENV="$bash_env" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
       FM_FAKE_TREEHOUSE_LEASE_HELP=1 "$ROOT/bin/fm-bootstrap.sh")
     assert_contains "$out" "MISSING: jq" "backend=$backend must fail closed on missing jq"
     assert_not_contains "$out" "MISSING: tmux" "backend=$backend must not demand tmux when jq is missing"
@@ -1008,7 +1057,8 @@ ROWS
 }
 
 test_treehouse_lease_check_follows_resolved_backend() {
-  local case_dir fakebin out
+  local case_dir fakebin out base
+  base=$(fm_test_base_path_sans "$BASE_PATH" tmux)
   # A treehouse that lacks durable --lease support is only a problem for a backend
   # that actually uses treehouse. Orca owns its own worktrees, so an old treehouse
   # must NOT trip the treehouse report under backend=orca...
@@ -1020,7 +1070,7 @@ test_treehouse_lease_check_follows_resolved_backend() {
   rm -f "$fakebin/tmux"
   fm_fake_exit0 "$fakebin" orca
   # FM_FAKE_TREEHOUSE_LEASE_HELP unset: the fake treehouse advertises NO --lease.
-  out=$(PATH="$fakebin:$BASE_PATH" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
+  out=$(PATH="$fakebin:$base" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
     "$ROOT/bin/fm-bootstrap.sh")
   [ -z "$out" ] || fail "backend=orca must not require treehouse (even lease-less) or tmux, got: $out"
 
@@ -1031,7 +1081,7 @@ test_treehouse_lease_check_follows_resolved_backend() {
   printf '%s\n' manual > "$case_dir/home/config/backlog-backend"
   printf '%s\n' herdr > "$case_dir/home/config/backend"
   fakebin=$(make_fake_toolchain_no_tmux "$case_dir" herdr)
-  out=$(PATH="$fakebin:$BASE_PATH" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
+  out=$(PATH="$fakebin:$base" FM_HOME="$case_dir/home" FM_ROOT_OVERRIDE="$case_dir/home" \
     "$ROOT/bin/fm-bootstrap.sh")
   assert_contains "$out" "OUTDATED: treehouse" "backend=herdr must still require treehouse with durable lease support"
   assert_not_contains "$out" "MISSING: tmux" "backend=herdr must not demand tmux even when treehouse is too old"
@@ -1829,6 +1879,39 @@ JSON
   pass "bootstrap reports pool orphans, duplicate clones, old unowned slots, and test pools"
 }
 
+test_treehouse_pool_report_skips_secondmate_duplicate_clone() {
+  local case_dir home root fakebin clone_default clone_mate origin out
+  case_dir="$TMP_ROOT/pool-report-secondmate-dup"
+  home="$case_dir/home"
+  root="$case_dir/pools"
+  clone_default="$home/projects/default-clone"
+  clone_mate="$case_dir/mate-clone"
+  origin="$case_dir/origin.git"
+  mkdir -p "$home/config" "$home/projects" \
+    "$root/default-pool" "$root/fm-secondmate/mate-id/.treehouse/mate-pool"
+  fakebin=$(make_fake_toolchain "$case_dir")
+  git init -q "$clone_default"
+  git -C "$clone_default" -c user.email=pool-test@example.invalid -c user.name=pool-test \
+    commit -q --allow-empty -m fixture
+  git init -q --bare "$origin"
+  git -C "$clone_default" remote add origin "$origin"
+  git -C "$clone_default" push -q -u origin HEAD
+  git clone -q "$origin" "$clone_mate"
+  cat > "$root/default-pool/treehouse-state.json" <<JSON
+{"worktrees":[{"path":"$clone_default","created_at":"2020-01-01T00:00:00Z"}]}
+JSON
+  cat > "$root/fm-secondmate/mate-id/.treehouse/mate-pool/treehouse-state.json" <<JSON
+{"worktrees":[{"path":"$clone_mate","created_at":"2020-01-01T00:00:00Z"}]}
+JSON
+  : > "$home/config/treehouse-pool-report"
+  out=$(PATH="$fakebin:$BASE_PATH" TREEHOUSE_ROOT="$root" \
+    FM_HOME="$home" FM_ROOT_OVERRIDE="$ROOT" FM_BOOTSTRAP_DETECT_ONLY=1 FM_BOOTSTRAP_NETWORK=skip \
+    FM_FAKE_TREEHOUSE_LEASE_HELP=1 "$ROOT/bin/fm-bootstrap.sh")
+  assert_not_contains "$out" "duplicate-clone" \
+    "a secondmate pool sharing the default pool's origin was reported as a duplicate clone"
+  pass "bootstrap does not report a secondmate pool as a duplicate of the default pool"
+}
+
 test_treehouse_pool_report_needs_its_flag() {
   local case_dir home root fakebin real_jq jq_log out baseline
   case_dir="$TMP_ROOT/pool-report-flag-absent"
@@ -1923,9 +2006,11 @@ test_record_hygiene_absent_flag_is_inert
 test_record_hygiene_watcher_absent_flag_is_inert
 test_bootstrap_reporting
 test_treehouse_pool_report_is_read_only_and_classifies_pools
+test_treehouse_pool_report_skips_secondmate_duplicate_clone
 test_treehouse_pool_report_needs_its_flag
 test_absent_tool_cases_hide_a_real_install_in_the_base_path
 test_no_mistakes_min_version
+test_treehouse_min_version
 test_gh_axi_min_version
 test_lavish_axi_min_version
 test_tasks_axi_min_version

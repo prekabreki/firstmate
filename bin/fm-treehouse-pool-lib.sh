@@ -65,15 +65,18 @@ fm_treehouse_slot_foreign_owner() {  # <project-dir> <slot>
 
 # Read the project's pool with `treehouse status --json`, which takes no lease
 # (it does create the empty pool state a first `treehouse get` would), and check
-# every listed slot with fm_treehouse_slot_foreign_owner.
+# every listed slot with fm_treehouse_slot_foreign_owner. An optional explicit
+# root selects the same pool as a home-scoped spawn; absent keeps the default.
 # Returns 0 when a slot belongs to another clone (the FM_TREEHOUSE_FOREIGN_*
 # values describe the first one found), 1 when no listed slot does, including an
 # empty pool, and 2 when the pool cannot be read (FM_TREEHOUSE_POOL_ERROR says
 # why). Slot paths are read from the JSON's "path" strings; a path whose JSON
 # form needs escaping cannot be resolved and is skipped like any unresolvable one.
 # shellcheck disable=SC2034 # FM_TREEHOUSE_POOL_ERROR is read by the sourcing caller.
-fm_treehouse_pool_foreign_owner() {  # <project-dir>
-  local project=$1 listing paths path
+fm_treehouse_pool_foreign_owner() {  # <project-dir> [<treehouse-root>]
+  local project=$1 root=${2:-} listing paths path
+  set --
+  [ -z "$root" ] || set -- --root "$root"
   FM_TREEHOUSE_FOREIGN_POOL=
   FM_TREEHOUSE_FOREIGN_SLOT=
   FM_TREEHOUSE_FOREIGN_OWNER=
@@ -86,7 +89,7 @@ fm_treehouse_pool_foreign_owner() {  # <project-dir>
     FM_TREEHOUSE_POOL_ERROR="treehouse is not on PATH"
     return 2
   fi
-  if ! listing=$( (CDPATH='' cd -- "$project" && treehouse status --json) 2>/dev/null); then
+  if ! listing=$( (CDPATH='' cd -- "$project" && treehouse "$@" status --json) 2>/dev/null); then
     FM_TREEHOUSE_POOL_ERROR="'treehouse status --json' failed in '$project'"
     return 2
   fi

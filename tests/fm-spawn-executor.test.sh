@@ -267,6 +267,9 @@ test_executor_refusals() {
   id=exec-ref-c1
   rec=$(make_case refusals); read_case "$rec"
   executor_brief "$HOME_DIR" "$id" 3
+  out=$(run_spawn "$HOME_DIR" "$WT_DIR" "$FAKEBIN_DIR" "$LAUNCH_LOG" "$id" "$PROJ_DIR" --executor --issue 3 --yolo off --closes 4 --harness opencode); rc=$?
+  expect_code 1 "$rc" "an executor must not silently accept the ship-only linked issue"
+  assert_contains "$out" '--closes applies only to ship spawns' "the linked issue refusal names its scope"
   out=$(run_spawn "$HOME_DIR" "$WT_DIR" "$FAKEBIN_DIR" "$LAUNCH_LOG" "$id" "$PROJ_DIR" --executor --issue 3 --yolo off --mode direct-PR --harness opencode); rc=$?
   expect_code 1 "$rc" "--mode with --executor must refuse"
   assert_contains "$out" 'inherently direct-PR' "the mode refusal explains itself"

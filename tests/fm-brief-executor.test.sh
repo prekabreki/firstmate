@@ -93,6 +93,10 @@ test_executor_brief_omits_interactive_contracts() {
 test_issue_and_verify_are_required_and_validated() {
   local home out rc
   home=$(new_home required)
+  out=$(run_brief "$home" exec-no-repo --executor --issue 12 --verify 'make ci'); rc=$?
+  expect_code 1 "$rc" "an executor still requires its repository when scouts may omit theirs"
+  assert_contains "$out" 'executor briefs require a repository' "the refusal names the missing executor repository"
+  [ ! -e "$home/data/exec-no-repo/brief.md" ] || fail "a repository-less executor scaffold must write nothing"
   out=$(run_brief "$home" exec-req-c1 widget-repo --executor --verify 'make ci'); rc=$?
   expect_code 1 "$rc" "missing --issue must refuse"
   assert_contains "$out" 'requires --issue' "missing --issue names the flag"
