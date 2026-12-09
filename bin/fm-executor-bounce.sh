@@ -9,8 +9,9 @@
 #
 # The pull request must be OPEN and its head must be the task's own fm/<id>, so
 # a mistyped URL can never close somebody else's pull request. The comment file
-# is the whole review comment; an empty one is refused, because the comment is
-# the input to the re-scope.
+# is the whole review comment, and a relative path resolves against the
+# caller's directory, not the project the script changes into. A missing or empty
+# file is refused, because the comment is the input to the re-scope.
 #
 # On a project with a .foreman.local (bin/fm-executor-lib.sh, "the foreman
 # contract") the issue is then relabelled, only on a repository the captain
