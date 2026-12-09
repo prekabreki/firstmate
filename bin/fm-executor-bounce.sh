@@ -49,6 +49,10 @@ die() { echo "error: $*" >&2; exit 1; }
 
 [ "$#" -eq 3 ] || die "usage: fm-executor-bounce.sh <task-id> <pr-url> <comment-file>"
 ID=$1 URL=$2 COMMENT_FILE=$3
+case "$COMMENT_FILE" in
+  /*) ;;
+  *) COMMENT_FILE="$PWD/$COMMENT_FILE" ;;
+esac
 
 fm_pr_task_id_valid "$ID" || die "invalid task id '$ID'"
 META="$STATE/$ID.meta"
