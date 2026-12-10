@@ -1,0 +1,1 @@
+ok - emitted prompt requires refill after successful away cleanup and every heartbeat, within the words and cap, with visible idle reporting

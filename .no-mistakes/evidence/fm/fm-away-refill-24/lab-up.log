@@ -1,0 +1,13 @@
+lab: /tmp/fmlab.bcPrAY (tear down with: bin/fm-live-lab.sh down /tmp/fmlab.bcPrAY)
+tree: 7ee7b6f80ac17f11ec49d1e0469e214d5fd64f0a from /home/prekabreki/.no-mistakes/worktrees/4046fed7c36e/01M9EJG7MC26X5MC1YK0M4V6QW
+spawned lab335b53e33421-worker harness=claude kind=ship mode=local-only yolo=on window=firstmate:fm-lab335b53e33421-worker worktree=/tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes
+gate: /tmp/fmlab.bcPrAY/home/data/lab335b53e33421-worker/gate (touch, then message the worker to resume)
+primary: pi --approve --session-dir /tmp/fmlab.bcPrAY/pi-sessions --model openai-codex/gpt-6-luna --thinking medium
+ok primary: pi pid 3725283 in /tmp/fmlab.bcPrAY/home
+fail probe: no LABREADY-335b53e33421 reply in window main (model refused, turn still running, or a dialog is open)
+ok trust: Pi trust store unchanged (session-only --approve)
+ok extensions: fm-primary-pi-watch fm-primary-turnend-guard fm-branch-supervision
+ok watcher: live watcher with a fresh beacon
+fail worker: the lab335b53e33421-worker window is not running
+ok treehouse: ~/.treehouse unchanged
+not ready after 600s; the lab is left up for inspection: bin/fm-live-lab.sh pane /tmp/fmlab.bcPrAY, then bin/fm-live-lab.sh down /tmp/fmlab.bcPrAY

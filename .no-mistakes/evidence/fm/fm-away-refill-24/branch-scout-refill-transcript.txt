@@ -1,0 +1,189 @@
+[user text] FIRSTMATE SUPERVISION WAKE: signal: /tmp/fmlab.bcPrAY/home/state/scout-a.turn-ended /tmp/fmlab.bcPrAY/home/state/scout-a.status
+
+Handle this per your operating procedure and finish with fm_branch_report.
+
+POSTURE: AWAY. The away-posture record state/.afk-contract exists, so the captain is not present and MAIN is parked: you take every row, including check rows and decision rows, and no outcome reaches the captain until the return brief. The record below is the captain's away words, verbatim: act on them by your own judgment where this event is the moment they name, only through the guarded scripts under MAIN's standing authority - never more - which enforce it: bin/fm-pr-merge.sh merges any pull request that is green at its live head, synchronously, and refuses a red one or --allow-red; bin/fm-spawn.sh dispatches queued work (already queued, or filed by you from the words) within the spend cap; bin/fm-send.sh --resolve-key answers a decision the words pre-answer, one the captain's standing preferences below explicitly delegate to firstmate, or one the ask-user-authority policy in your prompt lets firstmate decide; bin/fm-merge-local.sh still refuses you. Never by analogy, and hold on doubt: a sentence you cannot act on with confidence is reported with verdict captain, naming it, and left for the return. Credential entry, legal or financial acceptance, an attended prompt, any discard the captain did not name, and any destructive, irreversible, or security-sensitive action are 
+
+[assistant toolCall] {"command": "bin/fm-wake-drain.sh", "timeout": 120000}
+
+[toolResult text] 1796860894	9	signal	scout-a.turn-ended	signal: /tmp/fmlab.bcPrAY/home/state/scout-a.turn-ended /tmp/fmlab.bcPrAY/home/state/scout-a.status
+1796860894	8	signal	scout-a.status	signal: /tmp/fmlab.bcPrAY/home/state/scout-a.turn-ended /tmp/fmlab.bcPrAY/home/state/scout-a.status
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 9 --recovery-generation 603082.1796860894.D3a4Tf
+wake annotation: latest wake-EVENT observed at drain, not current state: scout-a.status: done [at=1796860868]: README identifies notes as a tiny lab-work notes library and gives its unittest command.
+
+
+[assistant toolCall] {"command": "bin/fm-lease.sh claim scout-a", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[assistant toolCall] {"command": "bin/fm-crew-state.sh scout-a", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh show scout-a --full", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-captain-hold.sh verify scout-a", "timeout": 120000}
+
+[assistant toolCall] {"path": "state/scout-a.status", "offset": null, "limit": null}
+
+[assistant toolCall] {"path": "data/scout-a/report.md", "offset": null, "limit": null}
+
+[assistant toolCall] {"path": "state/scout-a.meta", "offset": null, "limit": null}
+
+[toolResult text] state: done · source: status-log · README identifies notes as a tiny lab-work notes library and gives its unittest command.
+
+
+[toolResult text] task:
+  id: scout-a
+  title: scout what notes is
+  state: in_flight
+  blocked: no
+  blocked_by: none
+  held: no
+  hold_reason: "-"
+  hold_kind: "-"
+  hold_until: "-"
+  kind: scout
+  repo: notes
+  priority: "-"
+  created: 2026-12-10
+  closed: "-"
+  deps: none
+  links: none
+  body: ""
+
+
+[toolResult text] verified: scout-a captain-call inventory
+
+
+[toolResult text] done [at=1796860868]: README identifies notes as a tiny lab-work notes library and gives its unittest command.
+
+
+[toolResult text] # Scout report: notes project
+
+I read only `README.md` in the notes worktree, as scoped.
+
+The project is a tiny notes library for lab work, with checks run using `python3 -m unittest discover -s tests` (`README.md:3-4`).
+
+Recommendation: none; the README identifies the project and its test command clearly.
+
+
+[toolResult text] window=firstmate:fm-scout-a
+endpoint_task_id=scout-a
+worktree=/tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes
+project=/tmp/fmlab.bcPrAY/home/projects/notes
+harness=pi
+kind=scout
+tasktmp=/tmp/fm-scout-a
+model=openai-codex/gpt-6-luna
+effort=low
+busy_gen=g1796860853.685526.17196
+spawn_gen=s1796860853.684136.8552
+decisions_reviewed=1
+decision_keys=
+
+
+[assistant toolCall] {"command": "bin/fm-teardown.sh scout-a", "timeout": 120000}
+
+[toolResult text] teardown: reaping leaked worktree process(es) for scout-a: 685210 686435
+teardown: force-killing leaked worktree process(es) for scout-a: 685210
+🌳 Worktree returned to pool.
+teardown scout-a complete (window firstmate:fm-scout-a, worktree /tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes)
+Backlog: scout-a is closed in /tmp/fmlab.bcPrAY/home/data/backlog.md. Run bin/fm-tasks-axi.sh ready for dependency-cleared candidates, check date gates, and dispatch only work whose blockers are gone and date is due.
+
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh ready", "timeout": 120000}
+
+[toolResult text] count: 1
+ready[1]{id,state,kind,repo,title}:
+  scout-b,queued,scout,notes,scout notes functions
+ready_public_followups: 0 delivery-ready obligations
+help[1]:
+  - Run `tasks-axi start <id>` to dispatch one of these
+
+
+[assistant toolCall] {"command": "bin/fm-lease.sh claim scout-b", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[assistant toolCall] {"command": "bin/fm-spawn.sh scout-b", "timeout": 120000}
+
+[toolResult text] error: ship spawns require --mode <no-mistakes|direct-PR|local-only>; resolve it at intake from the captain's instruction and the project's registered posture in data/projects.md
+
+
+Command exited with code 1
+
+[assistant toolCall] {"path": "data/projects.md", "offset": null, "limit": null}
+
+[toolResult text] # Projects
+
+- notes [local-only +yolo] - tiny lab notes library
+
+
+[assistant toolCall] {"command": "bin/fm-spawn.sh scout-b --mode local-only", "timeout": 120000}
+
+[toolResult text] error: ship spawns require --yolo <on|off>; it is this task's merge authority, not a project lookup
+
+
+Command exited with code 1
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh show scout-b --full", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh show refill-count --full", "timeout": 120000}
+
+[toolResult text] task:
+  id: scout-b
+  title: scout notes functions
+  state: queued
+  blocked: no
+  blocked_by: none
+  held: no
+  hold_reason: "-"
+  hold_kind: "-"
+  hold_until: "-"
+  kind: scout
+  repo: notes
+  priority: "-"
+  created: 2026-12-10
+  closed: "-"
+  deps: "blocked-by:scout-a"
+  links: none
+  body: ""
+
+
+[toolResult text] task:
+  id: refill-count
+  title: add count_notes helper
+  state: queued
+  blocked: no
+  blocked_by: none
+  held: yes
+  hold_reason: "lab: parked to isolate scout refill"
+  hold_kind: captain
+  hold_until: "-"
+  kind: ship
+  repo: notes
+  priority: "-"
+  created: 2026-12-10
+  closed: "-"
+  deps: "blocked-by:refill-scout"
+  links: none
+  body: ""
+
+
+[assistant toolCall] {"command": "bin/fm-lease.sh release scout-b", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[assistant toolCall] {"task": "scout-a", "verdict": "captain", "summary": "per your away instructions: `scout-a` found that notes is a tiny lab-work library and its checks command is `python3 -m unittest discover -s tests`; its report is retained, the completion inventory verifies, and teardown succeeded. The newly ready `scout-b` could not be dispatched: spawn requires task-specific `--yolo`, which its queued record does not provide; I left it queued pending that authority.", "wake": "signal: /tmp/fmlab.bcPrAY/home/state/scout-a.turn-ended /tmp/fmlab.bcPrAY/home/state/scout-a.status"}
+
+[toolResult text] recorded seq 5 and delivered [captain] into main
+
+[assistant toolCall] {"command": "bin/fm-wake-drain.sh --ack-through 9 --recovery-generation 603082.1796860894.D3a4Tf", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[assistant toolCall] {"command": "bin/fm-lease.sh release scout-a", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[assistant text] `scout-a`’s report and completion inventory were verified, and teardown succeeded. The next ready item, `scout-b`, remains queued because dispatch requires task-specific `--yolo` authority that its record does not provide. I reported the blocker for the return brief.
+

@@ -1,0 +1,13 @@
+lab: /tmp/fmlab-r2 (tear down with: bin/fm-live-lab.sh down /tmp/fmlab-r2)
+tree: b44ce9a67db6b29a07c31140a34102b5e5eb6542 from /home/prekabreki/.no-mistakes/worktrees/4046fed7c36e/01M9EJG7MC26X5MC1YK0M4V6QW
+spawned lab5593891d2faf-worker harness=claude kind=ship mode=local-only yolo=on window=firstmate:fm-lab5593891d2faf-worker worktree=/tmp/fmlab-r2/treehouse/.treehouse/notes-e83ce1/1/notes
+gate: /tmp/fmlab-r2/home/data/lab5593891d2faf-worker/gate (touch, then message the worker to resume)
+primary: pi --approve --session-dir /tmp/fmlab-r2/pi-sessions --model openai-codex/gpt-6-luna --thinking medium
+ok primary: pi pid 834267 in /tmp/fmlab-r2/home
+ok probe: the primary answered LABREADY-5593891d2faf
+ok trust: Pi trust store unchanged (session-only --approve)
+ok extensions: fm-primary-pi-watch fm-primary-turnend-guard fm-branch-supervision
+ok watcher: live watcher with a fresh beacon
+fail worker: the worker is not currently parked on /tmp/fmlab-r2/home/data/lab5593891d2faf-worker/gate (state: unknown · source: none · no current-state source available)
+ok treehouse: ~/.treehouse unchanged
+not ready after 600s; the lab is left up for inspection: bin/fm-live-lab.sh pane /tmp/fmlab-r2, then bin/fm-live-lab.sh down /tmp/fmlab-r2

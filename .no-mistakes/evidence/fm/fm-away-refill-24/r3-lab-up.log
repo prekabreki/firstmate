@@ -1,0 +1,5 @@
+lab: /tmp/fmlab-r3 (tear down with: bin/fm-live-lab.sh down /tmp/fmlab-r3)
+tree: 83eee6269d0daa07f838ae3405776160bb8b9e01 from /home/prekabreki/.no-mistakes/worktrees/4046fed7c36e/01M9EJG7MC26X5MC1YK0M4V6QW
+spawned labb37a1f7946dc-worker harness=claude kind=ship mode=local-only yolo=on window=firstmate:fm-labb37a1f7946dc-worker worktree=/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/1/notes
+gate: /tmp/fmlab-r3/home/data/labb37a1f7946dc-worker/gate (touch, then message the worker to resume)
+primary: pi --approve --session-dir /tmp/fmlab-r3/pi-sessions --model openai-codex/gpt-6-luna --thinking medium

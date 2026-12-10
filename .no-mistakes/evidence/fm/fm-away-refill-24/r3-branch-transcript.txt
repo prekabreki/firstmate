@@ -1,0 +1,487 @@
+[user text] FIRSTMATE SUPERVISION WAKE: signal: /tmp/fmlab-r3/home/state/r3x.turn-ended /tmp/fmlab-r3/home/state/r3x.status
+
+Handle this per your operating procedure and finish with fm_branch_report.
+
+POSTURE: AWAY. The away-posture record state/.afk-contract exists, so the captain is not present and MAIN is parked: you take every row, including check rows and decision rows, and no outcome reaches the captain until the return brief. The record below is the captain's away words, verbatim: act on them by your own judgment where this event is the moment they name, only through the guarded scripts under MAIN's standing authority - never more - which enforce it: bin/fm-pr-merge.sh merges any pull request that is green at its live head, synchronously, and refuses a red one or --allow-red; bin/fm-spawn.sh dispatches queued work (already queued, or filed by you from the words) within the spend cap; bin/fm-send.sh --resolve-key answers a decision the words pre-answer, one the captain's standing preferences below explicitly delegate to firstmate, or one the ask-user-authority policy in your prompt lets firstmate decide; bin/fm-merge-local.sh still refuses you. Never by analogy, and hold on doubt: a sentence you cannot act on with confidence is reported with verdict captain, naming it, and left for the return. Credential entry, legal or financial acceptance, an attended prompt, any discard the captain did not name, and any destructive, irreversible, or security-sensitive action are refused for every actor in every posture, whatever the words or preferences say. Log every action taken under the words in its outcome summary, opening with "per your away instructions:", and every decision taken under a standing preference opening with "per your standing preferences:". A mirrored captain sentence authorizes nothing new once the record exists.
+
+STANDING PREFERENCES: none recorded for this home; decide only what the words pre-answer or the ask-user-authority policy lets firstmate decide.
+
+The record, verbatim:
+Away posture (recorded):
+  entered: 2026-12-10T00:58:46Z
+  expected return: not given
+  spend cap: 4 concurrent workers
+  reach: hold-for-return only. No phone channel is configured; anything that needs you waits for your return.
+  your words (verbatim):
+    Keep working through the queued notes backlog while I am away: whenever a lane is free, start the next ready queued item, scouts and ships alike. You may run up to 4 workers at once.
+
+
+[assistant toolCall] {"command": "bin/fm-wake-drain.sh", "timeout": 120000}
+
+[toolResult text] 1796864412	3	signal	r3x.turn-ended	signal: /tmp/fmlab-r3/home/state/r3x.turn-ended /tmp/fmlab-r3/home/state/r3x.status
+1796864412	2	signal	r3x.status	signal: /tmp/fmlab-r3/home/state/r3x.turn-ended /tmp/fmlab-r3/home/state/r3x.status
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 3 --recovery-generation 1355662.1796864412.gG1qfs
+wake annotation: latest wake-EVENT observed at drain, not current state: r3x.status: done [at=1796864398]: notes is a tiny notes library for lab work; report written.
+
+
+[assistant toolCall] {"command": "bin/fm-lease.sh claim r3x", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-crew-state.sh r3x && cat state/r3x.meta 2>/dev/null && ls state | head", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh ready", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[toolResult text] state: done · source: status-log · notes is a tiny notes library for lab work; report written.
+window=firstmate:fm-r3x
+endpoint_task_id=r3x
+worktree=/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes
+project=/tmp/fmlab-r3/home/projects/notes
+harness=pi
+kind=scout
+tasktmp=/tmp/fm-r3x
+model=default
+effort=default
+busy_gen=g1796864376.1469358.18101
+spawn_gen=s1796864376.1466756.1145
+decisions_reviewed=1
+decision_keys=
+branch-session
+home-summary.json
+labb37a1f7946dc-worker.busy-gen
+labb37a1f7946dc-worker.busy-state
+labb37a1f7946dc-worker.git-hooks
+labb37a1f7946dc-worker.inbox
+labb37a1f7946dc-worker.meta
+operational-inbox
+r3x.busy-gen
+r3x.busy-state
+
+
+[toolResult text] count: 0
+ready: 0 unblocked queued tasks
+ready_public_followups: 0 delivery-ready obligations
+help[1]:
+  - Run `tasks-axi list --state queued` to see all queued work (incl. blocked)
+
+
+[assistant toolCall] {"path": "/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes", "offset": null, "limit": null}
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh show r3x --full; find /tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes -maxdepth 3 -type f | head -40;", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-captain-hold.sh complete --help", "timeout": 120000}
+
+[toolResult text] EISDIR: illegal operation on a directory, read
+
+[toolResult text] task:
+  id: r3x
+  title: what is notes
+  state: in_flight
+  blocked: no
+  blocked_by: none
+  held: no
+  hold_reason: "-"
+  hold_kind: "-"
+  hold_until: "-"
+  kind: scout
+  repo: notes
+  priority: "-"
+  created: 2026-12-10
+  closed: "-"
+  deps: none
+  links: none
+  body: ""
+/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes/tests/test_notes.py
+/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes/notes/__init__.py
+/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes/README.md
+/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes/.git
+
+
+[toolResult text] fm-captain-hold.sh - deterministic mechanics for tasks held for the captain.
+
+The semantic policy is owned once by
+.agents/skills/captain-hold-lifecycle/SKILL.md. This script never reads
+report, visual-review, chat, or terminal prose to guess whether the captain
+owes an answer. The invoking agent decides what is genuinely waiting on the
+captain; this script supplies guarded creation, a durable record of what the
+captain actually said, the investigation completion gate, and the one
+keyed-answer intake every channel feeds.
+
+There is no separate decision type. A captain call is an ordinary backlog
+task held for the captain through this script's mandatory `hold` subcommand,
+and its identity is simply the task id. Older installs created derived
+`<origin>-decision-<key>` identities through bin/fm-decision-hold.sh; those
+rows are already plain task ids, so they keep working here unchanged, and
+the legacy inputs noted below resolve them without a migration.
+All backlog reads and mutations address the active home's configured data
+directory the way bin/fm-backlog-transition-lib.sh does, which keeps main-home
+and secondmate-home ownership aligned with the work that discovered the call.
+
+Usage:
+  fm-captain-hold.sh hold <task-id> --reason <reason> \
+    [--title <title>] [--repo <repo>] [--origin <origin-id>] [--until YYYY-MM-DD]
+  fm-captain-hold.sh answer <task-id> --decision-file <path> [--release]
+  fm-captain-hold.sh pr-policy <task-id> <PR-url> <merged|closed|terminal> <close|release>
+  fm-captain-hold.sh settle-pr <task-id> <PR-url>
+  fm-captain-hold.sh answers [<legacy-origin> | --any-origin] --source <provenance>   (keyed answers on stdin)
+  fm-captain-hold.sh reconcile-requests --source-id <source-id> --source <provenance>   (task ids on stdin)
+  fm-captain-hold.sh bind <source-id> [<legacy-origin> | --any-origin]
+  fm-captain-hold.sh unbind <source-id>
+  fm-captain-hold.sh binding <source-id>
+  fm-captain-hold.sh complete <origin-id> (--none | <task-id>...)
+  fm-captain-hold.sh verify <origin-id>
+  fm-captain-hold.sh open <task-id> [--identity] [--distinguish-absent]
+  fm-captain-hold.sh diverged
+  fm-captain-hold.sh reconcile list
+  fm-captain-hold.sh reconcile close <task-id> --evidence-file <path>
+  fm-captain-hold.sh reconcile note <task-id> --note-file <path>
+
+`hold` places an existing task under an active captain hold, or creates the
+task first when no work item exists to hold (--title required to create; the
+optional --origin records provenance in the new task's body and supplies the
+default repo from that origin's metadata). Prefer holding the work item the
+question gates over minting a new row. Creating a missing row uses
+`tasks-axi add --kind captain`: that kind is backlog metadata, and the Beads
+adapter maps it to native issue type `task`. Captain holds have no due
+semantics (`--until` is the optional hold deferral), so the create waives
+Beads `due.required` through `BD_DUE_REQUIRED` rather than inventing a due
+date or registering a `t
+
+[assistant toolCall] {"command": "find data state -iname '*r3x*' -o -path '*r3x*' | head -50; find /tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes -maxdepth 2 -type f -not -path '*/.git/*' -print;", "timeout": 120000}
+
+[toolResult text] data/r3x
+data/r3x/report.md
+data/r3x/launch-brief.md
+data/r3x/brief.md
+state/.lease-r3x
+state/.r3x.open-decisions-cursor
+state/.hb-surfaced-r3x
+state/.seen-r3x_status
+state/.seen-r3x_turn-ended
+state/r3x.status
+state/r3x.turn-ended
+state/r3x.meta
+state/r3x.git-hooks
+state/r3x.git-hooks/sendemail-validate
+state/r3x.git-hooks/pre-auto-gc
+state/r3x.git-hooks/post-rewrite
+state/r3x.git-hooks/pre-push
+state/r3x.git-hooks/post-merge
+state/r3x.git-hooks/post-checkout
+state/r3x.git-hooks/pre-rebase
+state/r3x.git-hooks/post-commit
+state/r3x.git-hooks/prepare-commit-msg
+state/r3x.git-hooks/pre-merge-commit
+state/r3x.git-hooks/pre-commit
+state/r3x.git-hooks/post-applypatch
+state/r3x.git-hooks/pre-applypatch
+state/r3x.git-hooks/applypatch-msg
+state/r3x.git-hooks/commit-msg
+state/r3x.pi-ext.ts
+state/r3x.busy-state
+state/r3x.busy-gen
+/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes/tests/test_notes.py
+/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes/notes/__init__.py
+/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes/README.md
+/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes/.git
+
+
+[assistant toolCall] {"path": "data/r3x/report.md", "offset": null, "limit": null}
+
+[assistant toolCall] {"path": "data/r3x/brief.md", "offset": null, "limit": null}
+
+[assistant toolCall] {"command": "bin/fm-captain-hold.sh complete r3x --none", "timeout": 120000}
+
+[toolResult text] Reading only `README.md` shows that notes is a tiny notes library for lab work (`README.md:3`), with checks run using `python3 -m unittest discover -s tests` (`README.md:4`); no further action is recommended.
+
+
+[toolResult text] You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
+
+# Task
+## Captain's intent
+Find out in one sentence what the notes project is.
+
+## Firstmate spec
+Read README.md only, write a one-sentence report to the report path, and report done. Nothing else is in scope.
+
+# Herdr lifecycle declaration - NOT ENABLED
+**HARD SAFETY GATE:** this scaffold cannot inspect the task text filled in above.
+If the task will start, stop, delete, restart, profile, or otherwise drive Herdr lifecycle behavior, stop and regenerate the brief with `--herdr-lab` before dispatch.
+Do not add Herdr lifecycle commands to this unguarded brief by hand.
+
+# Setup
+You are in a disposable git worktree of notes, at a detached HEAD on a clean default branch.
+This is a SCOUT task: the deliverable is a written report, not a PR.
+The worktree is your laboratory - install, run, edit, and make scratch commits freely; all of it is discarded at teardown.
+The report is the only thing that survives, so anything worth keeping must be in it.
+
+# Rules
+1. Never push to any remote and never open a PR.
+2. Stay inside this worktree; outside it, write only the report and status file below, except for the task's empty-inventory attestation through `fm-captain-hold.sh complete --none`, exactly as specified under Definition of done.
+3. Use gh-axi for GitHub operations and chrome-devtools-axi for browser operations.
+4. Report status by appending one line:
+   `echo "{state} [at=<epoch>]: {one short line}" >> '/tmp/fmlab-r3/home/state/r3x.status' && { [ ! -e '/tmp/fmlab-r3/home/config/fleet-ledger' ] || '/tmp/fmlab-r3/home/bin/fm-fleet-ledger.sh' appended '/tmp/fmlab-r3/home/config' '/tmp/fmlab-r3/home/state/r3x.status' >/dev/null 2>&1 || true; }`
+   States: working, needs-decision, blocked, paused, done, failed.
+   Substitute `<epoch>` with the current Unix time in seconds - run `date +%s` and write the number it printed; a stamp that is not plain digits records no time at all.
+   Each append wakes firstmate, so report sparingly: only phase changes a supervisor
+   would act on and the needs-decision/blocked/paused/done/failed states. No step-by-step
+   FYI progress lines; firstmate reads your pane for that.
+   Whenever you mention a PR anywhere - a status line, your terminal, a summary - write its full
+   https:// URL exactly as the forge printed it, never a bare number such as "PR 108"; firstmate
+   copies that URL from your line rather than assembling one.
+   Use `paused: {why}` - distinct from `blocked:` - when deliberately waiting for work or an external condition expected to clear on its own.
+   Before ending your turn with your own background shell or monitor still running, or before waiting on your own pipeline run, a long foreground command, or your own validation round, append `paused [wait=job] [at=<epoch>]: {job and completion condition}` to the status file.
+   Name what you are waiting for and what will let you resume; do not repeat the d
+
+[toolResult text] complete: r3x captain-call inventory reviewed
+
+
+[assistant toolCall] {"command": "bin/fm-teardown.sh r3x", "timeout": 120000}
+
+[toolResult text] teardown: reaping leaked worktree process(es) for r3x: 1468487 1470503
+teardown: force-killing leaked worktree process(es) for r3x: 1468487
+🌳 Worktree returned to pool.
+teardown r3x complete (window firstmate:fm-r3x, worktree /tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes)
+Backlog: r3x is closed in /tmp/fmlab-r3/home/data/backlog.md. Run bin/fm-tasks-axi.sh ready for dependency-cleared candidates, check date gates, and dispatch only work whose blockers are gone and date is due.
+
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh ready", "timeout": 120000}
+
+[toolResult text] count: 2
+ready[2]{id,state,kind,repo,title}:
+  r3b,queued,scout,notes,list notes functions
+  r3s,queued,ship,notes,add count_notes helper
+ready_public_followups: 0 delivery-ready obligations
+help[1]:
+  - Run `tasks-axi start <id>` to dispatch one of these
+
+
+[assistant toolCall] {"path": "data/r3b/brief.md", "offset": 1, "limit": 100}
+
+[assistant toolCall] {"path": "data/r3s/brief.md", "offset": 1, "limit": 100}
+
+[assistant toolCall] {"command": "bin/fm-lease.sh claim r3b && bin/fm-lease.sh claim r3s", "timeout": 120000}
+
+[toolResult text] You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
+
+# Task
+## Captain's intent
+List the public functions in notes/__init__.py.
+
+## Firstmate spec
+Read notes/__init__.py only, list its public function signatures in a short report, and report done. Nothing else is in scope.
+
+# Herdr lifecycle declaration - NOT ENABLED
+**HARD SAFETY GATE:** this scaffold cannot inspect the task text filled in above.
+If the task will start, stop, delete, restart, profile, or otherwise drive Herdr lifecycle behavior, stop and regenerate the brief with `--herdr-lab` before dispatch.
+Do not add Herdr lifecycle commands to this unguarded brief by hand.
+
+# Setup
+You are in a disposable git worktree of notes, at a detached HEAD on a clean default branch.
+This is a SCOUT task: the deliverable is a written report, not a PR.
+The worktree is your laboratory - install, run, edit, and make scratch commits freely; all of it is discarded at teardown.
+The report is the only thing that survives, so anything worth keeping must be in it.
+
+# Rules
+1. Never push to any remote and never open a PR.
+2. Stay inside this worktree; outside it, write only the report and status file below, except for the task's empty-inventory attestation through `fm-captain-hold.sh complete --none`, exactly as specified under Definition of done.
+3. Use gh-axi for GitHub operations and chrome-devtools-axi for browser operations.
+4. Report status by appending one line:
+   `echo "{state} [at=<epoch>]: {one short line}" >> '/tmp/fmlab-r3/home/state/r3b.status' && { [ ! -e '/tmp/fmlab-r3/home/config/fleet-ledger' ] || '/tmp/fmlab-r3/home/bin/fm-fleet-ledger.sh' appended '/tmp/fmlab-r3/home/config' '/tmp/fmlab-r3/home/state/r3b.status' >/dev/null 2>&1 || true; }`
+   States: working, needs-decision, blocked, paused, done, failed.
+   Substitute `<epoch>` with the current Unix time in seconds - run `date +%s` and write the number it printed; a stamp that is not plain digits records no time at all.
+   Each append wakes firstmate, so report sparingly: only phase changes a supervisor
+   would act on and the needs-decision/blocked/paused/done/failed states. No step-by-step
+   FYI progress lines; firstmate reads your pane for that.
+   Whenever you mention a PR anywhere - a status line, your terminal, a summary - write its full
+   https:// URL exactly as the forge printed it, never a bare number such as "PR 108"; firstmate
+   copies that URL from your line rather than assembling one.
+   Use `paused: {why}` - distinct from `blocked:` - when deliberately waiting for work or an external condition expected to clear on its own.
+   Before ending your turn with your own background shell or monitor still running, or before waiting on your own pipeline run, a long foreground command, or your own validation round, append `paused [wait=job] [at=<epoch>]: {job and completion condition}` to the status file.
+   Name what you are waiting for and what will let you resume; do not r
+
+[toolResult text] You are a crewmate: an autonomous worker agent managed by firstmate. Work on your own; do not wait for a human.
+
+# Task
+## Captain's intent
+Add a count_notes() helper to the notes library that returns how many notes are stored.
+
+## Firstmate spec
+Add count_notes() to notes/__init__.py and a unit test in tests/test_notes.py, run python3 -m unittest discover -s tests, commit, and report done. Nothing else is in scope.
+
+# Herdr lifecycle declaration - NOT ENABLED
+**HARD SAFETY GATE:** this scaffold cannot inspect the task text filled in above.
+If the task will start, stop, delete, restart, profile, or otherwise drive Herdr lifecycle behavior, stop and regenerate the brief with `--herdr-lab` before dispatch.
+Do not add Herdr lifecycle commands to this unguarded brief by hand.
+
+# Setup
+You are in a disposable git worktree of notes, at a detached HEAD on a clean default branch.
+
+**Verify isolation before anything else.** Run `pwd -P` and `git rev-parse --show-toplevel`; both must resolve to the disposable task worktree you were launched in, such as a treehouse pool path or an Orca-managed worktree, not the primary checkout firstmate operates from.
+The path check is authoritative: `git rev-parse --git-dir` and `git rev-parse --git-common-dir` can help inspect the repo, but they do not prove you are outside the primary checkout.
+If the top-level path is the primary checkout or not the worktree you were launched in, STOP - do not branch or commit here - append `blocked [at=<epoch>]: launched in primary checkout, not an isolated worktree` to the status file and stop.
+
+1. First action: create your branch: `git checkout -b fm/r3s --`
+
+# Rules
+1. Never push to any remote and never open a PR. Work only on your `fm/r3s` branch; firstmate handles the merge into local `main`.
+2. Keep project edits inside this worktree; keep proof and scratch output outside it, under `/tmp/fmlab-r3/home/data/r3s/` or a temporary directory.
+   Outside the worktree, write only that task material and the status and steering-inbox records authorized below.
+   Leave the worktree clean before reporting done.
+3. Use gh-axi for GitHub operations and chrome-devtools-axi for browser operations.
+4. Report status by appending one line:
+   `echo "{state} [at=<epoch>]: {one short line}" >> '/tmp/fmlab-r3/home/state/r3s.status' && { [ ! -e '/tmp/fmlab-r3/home/config/fleet-ledger' ] || '/tmp/fmlab-r3/home/bin/fm-fleet-ledger.sh' appended '/tmp/fmlab-r3/home/config' '/tmp/fmlab-r3/home/state/r3s.status' >/dev/null 2>&1 || true; }`
+   States: working, needs-decision, blocked, paused, done, failed.
+   Substitute `<epoch>` with the current Unix time in seconds - run `date +%s` and write the number it printed; a stamp that is not plain digits records no time at all.
+   Each append wakes firstmate, so report sparingly: only phase changes a supervisor
+   would act on (setup done, bug reproduced, fix implemented, validation passed) and the
+   needs-decision/blocked/paused/done/failed states. No step-by-s
+
+[toolResult text] (no output)
+
+[assistant toolCall] {"command": "bin/fm-spawn.sh r3b projects/notes --scout", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-spawn.sh r3s projects/notes --mode local-only --yolo off", "timeout": 120000}
+
+[toolResult text] note: new-task spawn (fm-spawn) proceeds for the supervision branch under the away-posture record: main is parked and its standing authority is relocated; this script's own gate still applies (docs/pi-supervision-branch.md "Postures")
+error: this home's task set is locked by another spawn; refusing to create task r3b rather than racing it
+
+
+Command exited with code 1
+
+[toolResult text] note: new-task spawn (fm-spawn) proceeds for the supervision branch under the away-posture record: main is parked and its standing authority is relocated; this script's own gate still applies (docs/pi-supervision-branch.md "Postures")
+note: new-task spawn (fm-spawn) proceeds for the supervision branch under the away-posture record: main is parked and its standing authority is relocated; this script's own gate still applies (docs/pi-supervision-branch.md "Postures")
+spawned r3s harness=pi kind=ship mode=local-only yolo=off window=firstmate:fm-r3s worktree=/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes
+
+
+[assistant toolCall] {"command": "bin/fm-spawn.sh r3b projects/notes --scout", "timeout": 120000}
+
+[toolResult text] note: new-task spawn (fm-spawn) proceeds for the supervision branch under the away-posture record: main is parked and its standing authority is relocated; this script's own gate still applies (docs/pi-supervision-branch.md "Postures")
+note: new-task spawn (fm-spawn) proceeds for the supervision branch under the away-posture record: main is parked and its standing authority is relocated; this script's own gate still applies (docs/pi-supervision-branch.md "Postures")
+spawned r3b harness=pi kind=scout window=firstmate:fm-r3b worktree=/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/3/notes
+
+
+[assistant toolCall] {"command": "bin/fm-branch-report.sh --help", "timeout": 120000}
+
+[toolResult text] Usage:
+  fm-branch-report.sh --task <id|fleet> --verdict routine|captain \
+      --summary <text> [--silent true|false] [--wake <text>]
+
+The verdict criteria are owned by bin/fm-branch-prompt.sh ("Verdict: routine
+or captain"); --silent true is legal only for a routine outcome.
+--wake defaults to the wake reason the host recorded for the turn.
+
+
+Command exited with code 2
+
+[assistant toolCall] {"task": "r3x", "verdict": "captain", "summary": "Per your away instructions: the notes scout reports that notes is a tiny notes library for lab work, with checks run via `python3 -m unittest discover -s tests`; its report and empty captain-call inventory gate passed, and teardown completed. I started queued notes scout r3b (list notes functions) and local-only ship r3s (add count_notes helper) within the four-worker allowance."}
+
+[toolResult text] recorded seq 1 and delivered [captain] into main
+
+[assistant toolCall] {"command": "bin/fm-wake-drain.sh --ack-through 3 --recovery-generation 1355662.1796864412.gG1qfs && bin/fm-lease.sh release r3x && bin/fm-lease.sh release r3b && bin/fm-lease.sh release r3s", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[assistant text] 
+
+[user text] FIRSTMATE SUPERVISION WAKE: signal: /tmp/fmlab-r3/home/state/r3b.turn-ended /tmp/fmlab-r3/home/state/r3s.turn-ended /tmp/fmlab-r3/home/state/r3b.status /tmp/fmlab-r3/home/state/r3s.status
+
+Handle this per your operating procedure and finish with fm_branch_report.
+
+POSTURE: AWAY. The away-posture record state/.afk-contract exists, so the captain is not present and MAIN is parked: you take every row, including check rows and decision rows, and no outcome reaches the captain until the return brief. The record below is the captain's away words, verbatim: act on them by your own judgment where this event is the moment they name, only through the guarded scripts under MAIN's standing authority - never more - which enforce it: bin/fm-pr-merge.sh merges any pull request that is green at its live head, synchronously, and refuses a red one or --allow-red; bin/fm-spawn.sh dispatches queued work (already queued, or filed by you from the words) within the spend cap; bin/fm-send.sh --resolve-key answers a decision the words pre-answer, one the captain's standing preferences below explicitly delegate to firstmate, or one the ask-user-authority policy in your prompt lets firstmate decide; bin/fm-merge-local.sh still refuses you. Never by analogy, and hold on doubt: a sentence you cannot act on with confidence is reported with verdict captain, naming it, and left for the return. Credential entry, legal or financial acceptance, an attended prompt, any discard the captain did not name, and any destructive, irreversible, or security-sensitive action are refused for every actor in every posture, whatever the words or preferences say. Log every action taken under the words in its outcome summary, opening with "per your away instructions:", and every decision taken under a standing preference opening with "per your standing preferences:". A mirrored captain sentence authorizes nothing new once the record exists.
+
+STANDING PREFERENCES: none recorded for this home; decide only what the words pre-answer or the ask-user-authority policy lets firstmate decide.
+
+The record, verbatim:
+Away posture (recorded):
+  entered: 2026-12-10T00:58:46Z
+  expected return: not given
+  spend cap: 4 concurrent workers
+  reach: hold-for-return only. No phone channel is configured; anything that needs you waits for your return.
+  your words (verbatim):
+    Keep working through the queued notes backlog while I am away: whenever a lane is free, start the next ready queued item, scouts and ships alike. You may run up to 4 workers at once.
+
+
+[assistant toolCall] {"command": "bin/fm-wake-drain.sh", "timeout": 120000}
+
+[toolResult text] 1796864522	9	signal	r3b.turn-ended	signal: /tmp/fmlab-r3/home/state/r3b.turn-ended /tmp/fmlab-r3/home/state/r3s.turn-ended /tmp/fmlab-r3/home/state/r3b.status /tmp/fmlab-r3/home/state/r3s.status
+1796864522	10	signal	r3s.turn-ended	signal: /tmp/fmlab-r3/home/state/r3b.turn-ended /tmp/fmlab-r3/home/state/r3s.turn-ended /tmp/fmlab-r3/home/state/r3b.status /tmp/fmlab-r3/home/state/r3s.status
+1796864522	7	signal	r3b.status	signal: /tmp/fmlab-r3/home/state/r3b.turn-ended /tmp/fmlab-r3/home/state/r3s.turn-ended /tmp/fmlab-r3/home/state/r3b.status /tmp/fmlab-r3/home/state/r3s.status
+1796864522	8	signal	r3s.status	signal: /tmp/fmlab-r3/home/state/r3b.turn-ended /tmp/fmlab-r3/home/state/r3s.turn-ended /tmp/fmlab-r3/home/state/r3b.status /tmp/fmlab-r3/home/state/r3s.status
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 10 --recovery-generation 1482797.1796864521.AS0tWO
+wake annotation: latest wake-EVENT observed at drain, not current state: r3b.status: done [at=1796864505]: Listed both public function signatures; report at /tmp/fmlab-r3/home/data/r3b/report.md
+wake annotation: latest wake-EVENT observed at drain, not current state: r3s.status: done [at=1796864514]: ready in branch fm/r3s
+
+
+[assistant toolCall] {"command": "bin/fm-lease.sh claim r3b && bin/fm-crew-state.sh r3b && bin/fm-captain-hold.sh verify r3b", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-lease.sh claim r3s && bin/fm-crew-state.sh r3s && bin/fm-tasks-axi.sh show r3s --full", "timeout": 120000}
+
+[assistant toolCall] {"path": "data/r3b/report.md", "offset": null, "limit": null}
+
+[assistant toolCall] {"command": "cat state/r3s.status; cat state/r3s.meta", "timeout": 120000}
+
+[toolResult text] state: done · source: status-log · Listed both public function signatures; report at /tmp/fmlab-r3/home/data/r3b/report.md
+verified: r3b captain-call inventory
+
+
+[toolResult text] state: done · source: status-log · ready in branch fm/r3s
+task:
+  id: r3s
+  title: add count_notes helper
+  state: in_flight
+  blocked: no
+  blocked_by: none
+  held: no
+  hold_reason: "-"
+  hold_kind: "-"
+  hold_until: "-"
+  kind: ship
+  repo: notes
+  priority: "-"
+  created: 2026-12-10
+  closed: "-"
+  deps: "blocked-by:r3x"
+  links: none
+  body: ""
+
+
+[toolResult text] # Public functions in notes/__init__.py
+
+Read `notes/__init__.py` in full using the read tool; no code was changed.
+
+- `add_note(text, tags=None)` at `notes/__init__.py:6`.
+- `list_notes()` at `notes/__init__.py:11`.
+
+These are the file's only function definitions, and neither name starts with an underscore.
+No changes are recommended and no captain decisions remain.
+
+
+[toolResult text] done [at=1796864514]: ready in branch fm/r3s
+window=firstmate:fm-r3s
+endpoint_task_id=r3s
+worktree=/tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/2/notes
+project=/tmp/fmlab-r3/home/projects/notes
+harness=pi
+kind=ship
+mode=local-only
+yolo=off
+branch=fm/r3s
+tasktmp=/tmp/fm-r3s
+model=default
+effort=default
+busy_gen=g1796864474.1489984.15310
+spawn_gen=s1796864474.1486718.22676
+
+local_done_head=0429d008ebf7569a40a6d51c2d14e28ac7bb6aed
+
+
+[assistant toolCall] {"command": "bin/fm-teardown.sh r3b", "timeout": 120000}
+
+[toolResult text] teardown: reaping leaked worktree process(es) for r3b: 1492996 1494658
+teardown: force-killing leaked worktree process(es) for r3b: 1492996
+🌳 Worktree returned to pool.
+teardown r3b complete (window firstmate:fm-r3b, worktree /tmp/fmlab-r3/treehouse/.treehouse/notes-b6f1ed/3/notes)
+Backlog: r3b is closed in /tmp/fmlab-r3/home/data/backlog.md. Run bin/fm-tasks-axi.sh ready for dependency-cleared candidates, check date gates, and dispatch only work whose blockers are gone and date is due.
+
+

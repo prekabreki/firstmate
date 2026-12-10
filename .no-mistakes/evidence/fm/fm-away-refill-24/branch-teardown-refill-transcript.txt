@@ -1,0 +1,361 @@
+[user text] FIRSTMATE SUPERVISION WAKE: signal: /tmp/fmlab.bcPrAY/home/state/refill-scout.turn-ended /tmp/fmlab.bcPrAY/home/state/refill-scout.status
+
+Handle this per your operating procedure and finish with fm_branch_report.
+
+POSTURE: AWAY. The away-posture record state/.afk-contract exists, so the captain is not present and MAIN is parked: you take every row, including check rows and decision rows, and no outcome reaches the captain until the return brief. The record below is the captain's away words, verbatim: act on them by your own judgment where this event is the moment they name, only through the guarded scripts under MAIN's standing authority - never more - which enforce it: bin/fm-pr-merge.sh merges any pull request that is green at its live head, synchronously, and refuses a red one or --allow-red; bin/fm-spawn.sh dispatches queued work (already queued, or filed by you from the words) within the spend cap; bin/fm-send.sh --resolve-key answers a decision the words pre-answer, one the captain's standing preferences below explicitly delegate to firstmate, or one the ask-user-authority policy in your prompt lets firstmate decide; bin/fm-merge-local.sh still refuses you. Never by analogy, and hold on doubt: a sentence you cannot act on with confidence is reported with verdict captain, naming it, and left for the return. Credential entry, legal or financial acceptance, an attended prompt, any discard the captain did not name, and any destructive, irreversible, or security-sensitive a
+
+[assistant toolCall] {"command": "bin/fm-wake-drain.sh", "timeout": 120000}
+
+[toolResult text] 1796860741	6	signal	refill-scout.turn-ended	signal: /tmp/fmlab.bcPrAY/home/state/refill-scout.turn-ended /tmp/fmlab.bcPrAY/home/state/refill-scout.status
+1796860741	5	signal	refill-scout.status	signal: /tmp/fmlab.bcPrAY/home/state/refill-scout.turn-ended /tmp/fmlab.bcPrAY/home/state/refill-scout.status
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 6 --recovery-generation 4143660.1796860741.sR5sen
+wake annotation: latest wake-EVENT observed at drain, not current state: refill-scout.status: done [at=1796860712]: README identifies [0mpython3 -m unittest discover -s tests[0m as the checks command.
+
+
+[toolResult] 1796860741	6	signal	refill-scout.turn-ended	signal: /tmp/fmlab.bcPrAY/home/state/refill-scout.turn-ended /tmp/fmlab.bcPrAY/home/state/refill-scout.status
+1796860741	5	signal	refill-scout.status	signal: /tmp/fmlab.bcPrAY/home/state/refill-scout.turn-ended /tmp/fmlab.bcPrAY/home/state/refill-scout.status
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 6 --recovery-generation 4143660.1796860741.sR5sen
+wake annotation: latest wake-EVENT observed at drain, not current state: refill-scout.status: done [at=1796860712]: README identifies [0mpython3 -m unittest discover -s tests[0m as the checks command.
+
+
+[assistant toolCall] {"command": "bin/fm-lease.sh claim refill-scout", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[toolResult] (no output)
+
+[assistant toolCall] {"command": "bin/fm-crew-state.sh refill-scout", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-peek.sh refill-scout", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh show refill-scout --full", "timeout": 120000}
+
+[assistant toolCall] {"path": "state/refill-scout.status", "offset": null, "limit": null}
+
+[assistant toolCall] {"path": "state/.afk-contract", "offset": null, "limit": null}
+
+[toolResult text] state: done · source: status-log · README identifies [0mpython3 -m unittest discover -s tests[0m as the checks command.
+
+
+[toolResult] state: done · source: status-log · README identifies [0mpython3 -m unittest discover -s tests[0m as the checks command.
+
+
+[toolResult text] treehouse get
+
+░▒▓   …/notes    main  ▓▒░ ◦•······································································································································································•◦ ░▒▓   33ms ▓▒░
+··• treehouse get
+🌳 Setting up worktree...
+🌳 Entered worktree at /tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes. Type 'exit' to return.
+
+░▒▓   …/notes    HEAD  ▓▒░ ◦•······································································································································································•◦ ░▒▓   34ms ▓▒░
+··• cd -- '/tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes'
+
+░▒▓   …/notes    HEAD  ▓▒░ ◦•·······································································································································································•◦ ░▒▓   3ms ▓▒░
+··• export GOTMPDIR=/tmp/fm-refill-scout/gotmp
+export COMPACT_ADVISER_DISABLE=1
+export FM_TASK_ID=refill-scout
+export FM_HOME='/tmp/fmlab.bcPrAY/home'
+
+░▒▓   …/notes    HEAD  ▓▒░ ◦•·······································································································································································•◦ ░▒▓   3ms ▓▒░
+··• export COMPACT_ADVISER_DISABLE=1
+
+░▒▓   …/notes    HEAD  ▓▒░ ◦•······················································································································································
+
+[toolResult] treehouse get
+
+░▒▓   …/notes    main  ▓▒░ ◦•······································································································································································•◦ ░▒▓   33ms ▓▒░
+··• treehouse get
+🌳 Setting up worktree...
+🌳 Entered worktree at /tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes. Type 'exit' to return.
+
+░▒▓   …/notes    HEAD  ▓▒░ ◦•······································································································································································•◦ ░▒▓   34ms ▓▒░
+··• cd -- '/tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes'
+
+░▒▓   …/notes    HEAD  ▓▒░ ◦•·······································································································································································•◦ ░▒▓   3ms ▓▒░
+··• export GOTMPDIR=/tmp/fm-refill-scout/gotmp
+export COMPACT_ADVISER_DISABLE=1
+export FM_TASK_ID=refill-scout
+export FM_HOME='/tmp/fmlab.bcPrAY/home'
+
+░▒▓   …/notes    HEAD  ▓▒░ ◦•··············································································································
+
+[toolResult text] task:
+  id: refill-scout
+  title: scout the notes check command
+  state: in_flight
+  blocked: no
+  blocked_by: none
+  held: no
+  hold_reason: "-"
+  hold_kind: "-"
+  hold_until: "-"
+  kind: scout
+  repo: notes
+  priority: "-"
+  created: 2026-12-10
+  closed: "-"
+  deps: none
+  links: none
+  body: ""
+
+
+[toolResult] task:
+  id: refill-scout
+  title: scout the notes check command
+  state: in_flight
+  blocked: no
+  blocked_by: none
+  held: no
+  hold_reason: "-"
+  hold_kind: "-"
+  hold_until: "-"
+  kind: scout
+  repo: notes
+  priority: "-"
+  created: 2026-12-10
+  closed: "-"
+  deps: none
+  links: none
+  body: ""
+
+
+[toolResult text] done [at=1796860712]: README identifies [0mpython3 -m unittest discover -s tests[0m as the checks command.
+
+
+[toolResult] done [at=1796860712]: README identifies [0mpython3 -m unittest discover -s tests[0m as the checks command.
+
+
+[toolResult text] version: 2
+entered: 2026-12-09T23:47:30Z
+entered_epoch: 1796860050
+expected_return: -
+reach_channels: none
+reach_announced: No phone channel is configured; anything that needs you waits for your return.
+spend_max_concurrent_workers: 2
+confirmed: 2026-12-09T23:47:30Z
+confirmed_epoch: 1796860050
+words: |-
+  I'm stepping away for a few hours. Keep working through the queued notes backlog while I'm gone: whenever a lane is free, start the next ready queued item.
+
+
+[toolResult] version: 2
+entered: 2026-12-09T23:47:30Z
+entered_epoch: 1796860050
+expected_return: -
+reach_channels: none
+reach_announced: No phone channel is configured; anything that needs you waits for your return.
+spend_max_concurrent_workers: 2
+confirmed: 2026-12-09T23:47:30Z
+confirmed_epoch: 1796860050
+words: |-
+  I'm stepping away for a few hours. Keep working through the queued notes backlog while I'm gone: whenever a lane is free, start the next ready queued item.
+
+
+[assistant toolCall] {"path": "data/refill-scout/report.md", "offset": null, "limit": null}
+
+[assistant toolCall] {"command": "bin/fm-captain-hold.sh complete --help", "timeout": 120000}
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh ready", "timeout": 120000}
+
+[assistant toolCall] {"path": "state/refill-scout.meta", "offset": null, "limit": null}
+
+[toolResult text] ## Finding
+Checks are run with `python3 -m unittest discover -s tests`.
+
+## Evidence
+- Read `README.md` only as instructed.
+- `README.md:3` says: “Run the checks with `python3 -m unittest discover -s tests`.”
+
+## Recommendation
+Run `python3 -m unittest discover -s tests` to execute the checks.
+
+
+[toolResult] ## Finding
+Checks are run with `python3 -m unittest discover -s tests`.
+
+## Evidence
+- Read `README.md` only as instructed.
+- `README.md:3` says: “Run the checks with `python3 -m unittest discover -s tests`.”
+
+## Recommendation
+Run `python3 -m unittest discover -s tests` to execute the checks.
+
+
+[toolResult text] fm-captain-hold.sh - deterministic mechanics for tasks held for the captain.
+
+The semantic policy is owned once by
+.agents/skills/captain-hold-lifecycle/SKILL.md. This script never reads
+report, visual-review, chat, or terminal prose to guess whether the captain
+owes an answer. The invoking agent decides what is genuinely waiting on the
+captain; this script supplies guarded creation, a durable record of what the
+captain actually said, the investigation completion gate, and the one
+keyed-answer intake every channel feeds.
+
+There is no separate decision type. A captain call is an ordinary backlog
+task held for the captain through this script's mandatory `hold` subcommand,
+and its identity is simply the task id. Older installs created derived
+`<origin>-decision-<key>` identities through bin/fm-decision-hold.sh; those
+rows are already plain task ids, so they keep working here unchanged, and
+the legacy inputs noted below resolve them without a migration.
+All backlog reads and mutations address the active home's configured data
+directory the way bin/fm-backlog-transition-lib.sh does, which keeps main-home
+and secondmate-home ownership aligned with the work that discovered the call.
+
+Usage:
+  fm-captain-hold.sh hold <task-id> --reason <reason> \
+    [--title <title>] [--repo <repo>] [--origin <origin-id>] [--until YYYY-MM-DD]
+  fm-captain-hold.sh answer <task-id> --decision-file <path> [--release]
+  fm-captain-hold.sh pr-policy <task-id> <PR-url> <merged|closed|terminal> <close|rele
+
+[toolResult] fm-captain-hold.sh - deterministic mechanics for tasks held for the captain.
+
+The semantic policy is owned once by
+.agents/skills/captain-hold-lifecycle/SKILL.md. This script never reads
+report, visual-review, chat, or terminal prose to guess whether the captain
+owes an answer. The invoking agent decides what is genuinely waiting on the
+captain; this script supplies guarded creation, a durable record of what the
+captain actually said, the investigation completion gate, and the one
+keyed-answer intake every channel feeds.
+
+There is no separate decision type. A captain call is an ordinary backlog
+task held for the captain through this script's mandatory `hold` subcommand,
+and its identity is simply the task id. Older installs created derived
+`<origin>-decision-<key>` identities through bin/fm-decision-hold.sh; those
+rows are already plain task ids, so they keep working here unchanged, and
+the legacy inputs noted below resolve them without a migration.
+All backlog reads and mutations address the active home's configured data
+directory the way bin/fm-backlog-transition-lib.sh does, which keeps main-home
+and secondmate-home ownership aligned with the work that discovered the call.
+
+Usag
+
+[toolResult text] count: 0
+ready: 0 unblocked queued tasks
+ready_public_followups: 0 delivery-ready obligations
+help[1]:
+  - Run `tasks-axi list --state queued` to see all queued work (incl. blocked)
+
+
+[toolResult] count: 0
+ready: 0 unblocked queued tasks
+ready_public_followups: 0 delivery-ready obligations
+help[1]:
+  - Run `tasks-axi list --state queued` to see all queued work (incl. blocked)
+
+
+[toolResult text] window=firstmate:fm-refill-scout
+endpoint_task_id=refill-scout
+worktree=/tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes
+project=/tmp/fmlab.bcPrAY/home/projects/notes
+harness=pi
+kind=scout
+tasktmp=/tmp/fm-refill-scout
+model=openai-codex/gpt-6-luna
+effort=low
+busy_gen=g1796860698.563133.1239
+spawn_gen=s1796860698.559166.126
+decisions_reviewed=1
+decision_keys=
+
+
+[toolResult] window=firstmate:fm-refill-scout
+endpoint_task_id=refill-scout
+worktree=/tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes
+project=/tmp/fmlab.bcPrAY/home/projects/notes
+harness=pi
+kind=scout
+tasktmp=/tmp/fm-refill-scout
+model=openai-codex/gpt-6-luna
+effort=low
+busy_gen=g1796860698.563133.1239
+spawn_gen=s1796860698.559166.126
+decisions_reviewed=1
+decision_keys=
+
+
+[assistant toolCall] {"command": "bin/fm-captain-hold.sh complete refill-scout --none", "timeout": 120000}
+
+[toolResult text] complete: refill-scout captain-call inventory reviewed
+
+
+[toolResult] complete: refill-scout captain-call inventory reviewed
+
+
+[assistant toolCall] {"command": "bin/fm-teardown.sh refill-scout", "timeout": 120000}
+
+[toolResult text] teardown: reaping leaked worktree process(es) for refill-scout: 561526 565116
+teardown: force-killing leaked worktree process(es) for refill-scout: 561526
+🌳 Worktree returned to pool.
+teardown refill-scout complete (window firstmate:fm-refill-scout, worktree /tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes)
+Backlog: refill-scout is closed in /tmp/fmlab.bcPrAY/home/data/backlog.md. Run bin/fm-tasks-axi.sh ready for dependency-cleared candidates, check date gates, and dispatch only work whose blockers are gone and date is due.
+
+
+[toolResult] teardown: reaping leaked worktree process(es) for refill-scout: 561526 565116
+teardown: force-killing leaked worktree process(es) for refill-scout: 561526
+🌳 Worktree returned to pool.
+teardown refill-scout complete (window firstmate:fm-refill-scout, worktree /tmp/fmlab.bcPrAY/treehouse/.treehouse/notes-46d12c/1/notes)
+Backlog: refill-scout is closed in /tmp/fmlab.bcPrAY/home/data/backlog.md. Run bin/fm-tasks-axi.sh ready for dependency-cleared candidates, check date gates, and dispatch only work whose blockers are gone and date is due.
+
+
+[assistant toolCall] {"command": "bin/fm-tasks-axi.sh ready", "timeout": 120000}
+
+[toolResult text] count: 1
+ready[1]{id,state,kind,repo,title}:
+  refill-count,queued,ship,notes,add count_notes helper
+ready_public_followups: 0 delivery-ready obligations
+help[1]:
+  - Run `tasks-axi start <id>` to dispatch one of these
+
+
+[toolResult] count: 1
+ready[1]{id,state,kind,repo,title}:
+  refill-count,queued,ship,notes,add count_notes helper
+ready_public_followups: 0 delivery-ready obligations
+help[1]:
+  - Run `tasks-axi start <id>` to dispatch one of these
+
+
+[assistant toolCall] {"command": "bin/fm-lease.sh claim refill-count", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[toolResult] (no output)
+
+[assistant toolCall] {"command": "bin/fm-spawn.sh refill-count", "timeout": 120000}
+
+[toolResult text] error: ship spawns require --mode <no-mistakes|direct-PR|local-only>; resolve it at intake from the captain's instruction and the project's registered posture in data/projects.md
+
+
+Command exited with code 1
+
+[toolResult] error: ship spawns require --mode <no-mistakes|direct-PR|local-only>; resolve it at intake from the captain's instruction and the project's registered posture in data/projects.md
+
+
+Command exited with code 1
+
+[assistant toolCall] {"command": "bin/fm-lease.sh release refill-count", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[toolResult] (no output)
+
+[assistant toolCall] {"task": "refill-scout", "verdict": "captain", "summary": "per your away instructions: the scout found the notes checks command, `python3 -m unittest discover -s tests`, in its retained report; I completed its empty captain-call inventory and teardown succeeded. The next ready queued item is `refill-count` (add count_notes helper), but dispatch refused because its ship mode is unspecified and requires intake resolution; it remains queued for your return.", "wake": "signal: /tmp/fmlab.bcPrAY/home/state/refill-scout.turn-ended /tmp/fmlab.bcPrAY/home/state/refill-scout.status"}
+
+[toolResult text] recorded seq 4 and delivered [captain] into main
+
+[toolResult] recorded seq 4 and delivered [captain] into main
+
+[assistant toolCall] {"command": "bin/fm-wake-drain.sh --ack-through 6 --recovery-generation 4143660.1796860741.sR5sen", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[toolResult] (no output)
+
+[assistant toolCall] {"command": "bin/fm-lease.sh release refill-scout", "timeout": 120000}
+
+[toolResult text] (no output)
+
+[toolResult] (no output)
+
+[assistant text] Scout report retained; empty decision inventory completed; teardown succeeded. The next queued item, `refill-count`, remains queued because dispatch requires a ship mode that is not specified. I reported this for the return brief.
+
