@@ -167,6 +167,45 @@ test_branch_prompt_routes_completed_scouts_through_guarded_cleanup() {
   pass "emitted branch prompt routes completed scouts through existing policies and leased cleanup, preserving unfinished work"
 }
 
+# shellcheck disable=SC2016 # Assert literal commands in the emitted prompt.
+test_branch_prompt_refills_only_under_away_authority() {
+  local prompt attended away_spawn
+  prompt=$(bash "$ROOT/bin/fm-branch-prompt.sh") || fail "branch prompt generator failed"
+  # Both postures share a cache-stable prompt; the refill instruction belongs
+  # only to the away spawn rule, never the common heartbeat or cleanup rules.
+  attended=$(printf '%s\n' "$prompt" | sed '/^Away (the record exists):/,$d')
+  away_spawn=$(printf '%s\n' "$prompt" | sed -n '/^- `bin\/fm-spawn.sh`:/,/^- `bin\/fm-send.sh`/p')
+  case "$away_spawn" in
+    *'After every successful teardown completes and on every heartbeat row, run `bin/fm-tasks-axi.sh ready`'*'dispatch each dependency-cleared queued item the away words explicitly call for'*"within the record's spend cap"*'through `bin/fm-spawn.sh` using the item'"'"'s existing brief.'*) ;;
+    *) fail "away spawn rule omits post-teardown/heartbeat readiness, bounded authority, or existing-brief dispatch" ;;
+  esac
+  assert_contains "$away_spawn" \
+    'Check only after teardown succeeds, so a newly cleared blocker is reflected in ready work; a refused teardown never triggers this check.' \
+    "away refill check is not ordered after successful teardown"
+  # A bare `bin/fm-spawn.sh <id>` is refused for every kind, so the rule must
+  # name the project dir and the per-kind flags fm-spawn requires.
+  assert_contains "$away_spawn" \
+    'a scout is `bin/fm-spawn.sh <id> projects/<project> --scout`' \
+    "away refill does not name the scout spawn form"
+  assert_contains "$away_spawn" \
+    'a ship is `bin/fm-spawn.sh <id> projects/<project> --mode <mode> --yolo off`, taking `<mode>` from the brief'"'"'s `Delivery contract: mode=` line' \
+    "away refill does not name the ship spawn form with mode and yolo"
+  # One teardown can clear several items; live, the branch dispatched one and
+  # silently dropped the other, so every listed row must be accounted for.
+  assert_contains "$away_spawn" \
+    'Handle every row `ready` lists in that same wake, not just the first: each one is either spawned or named in a visible outcome, with silent false, giving the reason it was held (the words do not call for it, the spend cap is reached, or a doubt below), so no ready item waits silently for a later wake.' \
+    "away refill lets a second ready item from one teardown drop silently"
+  assert_contains "$away_spawn" \
+    'If the words call for continuing work but no dispatchable item exists while lanes are free, record a visible outcome saying the fleet is idle, with silent false, so the return brief shows it.' \
+    "away refill permits a silent idle fleet despite continuing-work instructions"
+  assert_not_contains "$attended" 'bin/fm-tasks-axi.sh ready' \
+    "away refill instruction leaked into attended rules"
+  assert_contains "$attended" \
+    'spawn new tasks or workers (`bin/fm-spawn.sh` refuses your actor)' \
+    "attended spawn refusal was lost"
+  pass "emitted prompt requires refill after successful away cleanup and every heartbeat, within the words and cap, with visible idle reporting"
+}
+
 # --- append-only outcome store ------------------------------------------------
 
 test_outcome_store_is_append_only_with_cursor_reads() {
@@ -1672,6 +1711,7 @@ WRAPPER
 test_branch_prompt_is_byte_stable_and_above_cache_floor
 test_branch_prompt_home_include_is_appended_last
 test_branch_prompt_routes_completed_scouts_through_guarded_cleanup
+test_branch_prompt_refills_only_under_away_authority
 test_outcome_store_is_append_only_with_cursor_reads
 test_outcome_append_keeps_a_bounded_display_tail
 test_outcome_tail_keeps_whole_newest_rows_within_its_byte_budget
