@@ -214,8 +214,8 @@
 # notification - in which case the task's next PR is accepted so several PRs
 # from one task can each merge in turn. A GitHub PR recorded as executor_bounced_pr=
 # by fm-executor-bounce.sh may also be replaced when that exact bound PR reads
-# CLOSED with no mergedAt and the replacement's headRefName equals the task's
-# recorded branch (fm/<id> for legacy records). Every other mismatch refuses.
+# CLOSED with no mergedAt and the replacement's head repository and head branch
+# equal that bounced PR's. Every other mismatch refuses.
 # Auto-merge (--auto), a protection bypass
 # (--admin), and branch
 # deletion (--delete-branch, -d and short-flag clusters, and GitLab's

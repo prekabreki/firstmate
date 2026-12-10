@@ -57,14 +57,12 @@ fm_pr_task_id_valid "$ID" || die "invalid task id '$ID'"
 META="$STATE/$ID.meta"
 [ -f "$META" ] && [ ! -L "$META" ] || die "no task record for $ID at $META"
 META_LOCK=$(fm_meta_lock_path "$META") || die "cannot resolve task metadata lock"
-fm_lock_acquire_wait "$META_LOCK" || die "cannot lock task metadata"
 META_TMP=
 cleanup() {
   [ -z "$META_TMP" ] || rm -f -- "$META_TMP"
   fm_lock_release "$META_LOCK" || true
 }
 trap cleanup EXIT
-[ -f "$META" ] && [ ! -L "$META" ] || die "task record became unavailable"
 [ "$(fm_meta_get "$META" kind)" = executor ] || die "$ID is not an executor task; bounce applies only to executor pull requests"
 ISSUE=$(fm_meta_get "$META" issue)
 fm_executor_issue_valid "$ISSUE" || die "$ID records no valid issue="
@@ -92,6 +90,10 @@ PR_HEAD=${PR_FACTS#*$'\t'}
   || die "gh could not close $URL; nothing was relabelled"
 
 # Publish only after a successful close; a failed write leaves rebinding refused.
+fm_lock_acquire_wait "$META_LOCK" \
+  || die "$URL was closed, but task metadata could not be locked to record its bounce"
+[ -f "$META" ] && [ ! -L "$META" ] \
+  || die "$URL was closed, but its task record became unavailable before the bounce was recorded"
 META_TMP=$(mktemp "$STATE/.executor-bounce.XXXXXX") \
   || die "$URL was closed, but its bounce could not be recorded"
 if ! awk '$0 !~ /^executor_bounced_pr=/' "$META" > "$META_TMP" \
