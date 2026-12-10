@@ -182,6 +182,14 @@ test_branch_prompt_refills_only_under_away_authority() {
   assert_contains "$away_spawn" \
     'Check only after teardown succeeds, so a newly cleared blocker is reflected in ready work; a refused teardown never triggers this check.' \
     "away refill check is not ordered after successful teardown"
+  # A bare `bin/fm-spawn.sh <id>` is refused for every kind, so the rule must
+  # name the project dir and the per-kind flags fm-spawn requires.
+  assert_contains "$away_spawn" \
+    'a scout is `bin/fm-spawn.sh <id> projects/<project> --scout`' \
+    "away refill does not name the scout spawn form"
+  assert_contains "$away_spawn" \
+    'a ship is `bin/fm-spawn.sh <id> projects/<project> --mode <mode> --yolo off`, taking `<mode>` from the brief'"'"'s `Delivery contract: mode=` line' \
+    "away refill does not name the ship spawn form with mode and yolo"
   assert_contains "$away_spawn" \
     'If the words call for continuing work but no dispatchable item exists while lanes are free, record a visible outcome saying the fleet is idle, with silent false, so the return brief shows it.' \
     "away refill permits a silent idle fleet despite continuing-work instructions"
