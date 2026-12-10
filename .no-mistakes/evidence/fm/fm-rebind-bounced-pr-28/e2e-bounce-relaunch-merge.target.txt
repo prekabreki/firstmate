@@ -1,0 +1,91 @@
+=== [target] happy: bounce output: bounced task-x1 pr=https://github.com/example/repo/pull/99
+meta parses as identity -> https://github.com/example/repo/pull/99
+=== [target] happy: relaunch PR #216 on same head merges
+--- task meta after merge attempt:
+kind=executor
+executor_bounced_pr=https://github.com/example/repo/pull/99
+pr=https://github.com/example/repo/pull/216
+pr_head=cc2807e37b53a57f9faa28832be2e93512bec20b
+--- fm-pr-merge exit=0
+--- stdout:
+armed: state/task-x1.check.sh
+verified: https://github.com/example/repo/pull/216 is merged (state=MERGED, merged=true, isInMergeQueue=false)
+--- stderr:
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+verified: https://github.com/example/repo/pull/216 is open and mergeable, with every unwaived required check reported and every unwaived check green at head cc2807e37b53a57f9faa28832be2e93512bec20b
+--- forge merge calls:
+/tmp/fm-pr-merge-tests.MbwR6V/target-happy/gh.log:pr close https://github.com/example/repo/pull/99 --comment Bounced: verify gate weakened.
+/tmp/fm-pr-merge-tests.MbwR6V/target-happy/gh.log:pr merge 216 --repo example/repo --match-head-commit cc2807e37b53a57f9faa28832be2e93512bec20b --squash
+(none)
+
+post-rebind meta parses as identity -> https://github.com/example/repo/pull/216
+
+=== [target] no-record: PR closed without fm-executor-bounce
+--- task meta after merge attempt:
+kind=executor
+pr=https://github.com/example/repo/pull/99
+pr_head=0ddee7ca3f7bcd25b02e7797fe696e03a8a48f3c
+--- fm-pr-merge exit=1
+--- stdout:
+--- stderr:
+error: task task-x1 is bound to https://github.com/example/repo/pull/99, not https://github.com/example/repo/pull/216
+--- forge merge calls:
+(none)
+
+=== [target] fork: replacement from someone/repo:fm/task-x1
+--- task meta after merge attempt:
+kind=executor
+executor_bounced_pr=https://github.com/example/repo/pull/99
+pr=https://github.com/example/repo/pull/99
+pr_head=0ddee7ca3f7bcd25b02e7797fe696e03a8a48f3c
+--- fm-pr-merge exit=1
+--- stdout:
+--- stderr:
+error: task task-x1 is bound to https://github.com/example/repo/pull/99, not https://github.com/example/repo/pull/216
+--- forge merge calls:
+/tmp/fm-pr-merge-tests.MbwR6V/target-fork/gh.log:pr close https://github.com/example/repo/pull/99 --comment Bounced: verify gate weakened.
+(none)
+
+=== [target] wrong-branch: replacement on fm/other
+--- task meta after merge attempt:
+kind=executor
+executor_bounced_pr=https://github.com/example/repo/pull/99
+pr=https://github.com/example/repo/pull/99
+pr_head=0ddee7ca3f7bcd25b02e7797fe696e03a8a48f3c
+--- fm-pr-merge exit=1
+--- stdout:
+--- stderr:
+error: task task-x1 is bound to https://github.com/example/repo/pull/99, not https://github.com/example/repo/pull/216
+--- forge merge calls:
+/tmp/fm-pr-merge-tests.MbwR6V/target-wrong-branch/gh.log:pr close https://github.com/example/repo/pull/99 --comment Bounced: verify gate weakened.
+(none)
+
+=== [target] reopened: bounced PR reopened before relaunch merge
+--- task meta after merge attempt:
+kind=executor
+executor_bounced_pr=https://github.com/example/repo/pull/99
+pr=https://github.com/example/repo/pull/99
+pr_head=2e1ee8f3a72224a026db0a778136db60b308cc99
+--- fm-pr-merge exit=1
+--- stdout:
+--- stderr:
+error: task task-x1 is bound to https://github.com/example/repo/pull/99, not https://github.com/example/repo/pull/216
+--- forge merge calls:
+/tmp/fm-pr-merge-tests.MbwR6V/target-reopened/gh.log:pr close https://github.com/example/repo/pull/99 --comment Bounced: verify gate weakened.
+(none)
+
+=== [target] close-fails: bounce output: error: gh could not close https://github.com/example/repo/pull/99; nothing was relabelled ; record lines: 0
+=== [target] close-fails: gh close failed, relaunch tried
+--- task meta after merge attempt:
+kind=executor
+pr=https://github.com/example/repo/pull/99
+pr_head=2e1ee8f3a72224a026db0a778136db60b308cc99
+--- fm-pr-merge exit=1
+--- stdout:
+--- stderr:
+error: task task-x1 is bound to https://github.com/example/repo/pull/99, not https://github.com/example/repo/pull/216
+--- forge merge calls:
+/tmp/fm-pr-merge-tests.MbwR6V/target-close-fails/gh.log:pr close https://github.com/example/repo/pull/99 --comment Bounced: verify gate weakened.
+(none)
+

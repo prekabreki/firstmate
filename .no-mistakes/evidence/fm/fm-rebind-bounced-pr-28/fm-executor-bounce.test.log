@@ -1,0 +1,6 @@
+ok - a first bounce closes the PR with its comment, keeps the branch, and replans the issue
+ok - a bounce of an already-bounced issue escalates to needs-human
+ok - a project without .foreman.local closes the PR and writes no label
+ok - every refusal fires before the pull request is closed
+ok - bounce authority records a successful close, independently of label updates
+ok - a bounce record keeps the task's PR identity block parseable
