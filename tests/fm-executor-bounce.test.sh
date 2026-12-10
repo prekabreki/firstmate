@@ -155,3 +155,21 @@ test_bounce_record_tracks_close_result() {
 }
 
 test_bounce_record_tracks_close_result
+
+# The bounce record must keep the task's PR identity block parseable.
+test_bounce_record_keeps_pr_identity_parseable() {
+  local dir out rc head
+  head=0123456789abcdef0123456789abcdef01234567
+  dir=$(make_case bound-identity in-progress)
+  printf 'pr=%s\npr_head=%s\n' "$URL" "$head" >> "$dir/state/ex1.meta"
+  out=$(run_bounce "$dir"); rc=$?
+  expect_code 0 "$rc" "a bounce of a bound PR should succeed: $out"
+  assert_grep "executor_bounced_pr=$URL" "$dir/state/ex1.meta" "the bounce must be recorded"
+  out=$(FM_STATE_OVERRIDE="$dir/state" bash -c '. "$1/bin/fm-pr-lib.sh"; fm_pr_metadata_identity_parse "$2" && printf "%s\n" "$FM_PR_META_URL"' \
+    _ "$ROOT" "$dir/state/ex1.meta") \
+    || fail "the bounced meta must still parse as a PR identity: $(cat "$dir/state/ex1.meta")"
+  [ "$out" = "$URL" ] || fail "the parsed identity must stay the bound PR: $out"
+  pass "a bounce record keeps the task's PR identity block parseable"
+}
+
+test_bounce_record_keeps_pr_identity_parseable

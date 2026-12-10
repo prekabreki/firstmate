@@ -96,8 +96,12 @@ fm_lock_acquire_wait "$META_LOCK" \
   || die "$URL was closed, but its task record became unavailable before the bounce was recorded"
 META_TMP=$(mktemp "$STATE/.executor-bounce.XXXXXX") \
   || die "$URL was closed, but its bounce could not be recorded"
-if ! awk '$0 !~ /^executor_bounced_pr=/' "$META" > "$META_TMP" \
-  || ! printf 'executor_bounced_pr=%s\n' "$URL" >> "$META_TMP" \
+if ! awk -v record="executor_bounced_pr=$URL" '
+    /^executor_bounced_pr=/ { next }
+    !done && /^pr=/ { print record; done = 1 }
+    { print }
+    END { if (!done) print record }
+  ' "$META" > "$META_TMP" \
   || ! chmod 600 "$META_TMP" \
   || ! mv -f -- "$META_TMP" "$META"; then
   die "$URL was closed, but its bounce could not be recorded"
