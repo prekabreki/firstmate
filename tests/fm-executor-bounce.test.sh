@@ -53,6 +53,12 @@ run_bounce() {  # <dir> [url] [comment-file]
     "$BOUNCE" ex1 "$url" "$comment" 2>&1
 }
 
+run_bounce_from_home() {  # <dir> <comment-file-relative-to-dir>
+  local dir=$1 comment=$2
+  (cd "$dir" && PATH="$dir/fakebin:$PATH" FM_ROOT_OVERRIDE='' FM_HOME="$dir" FM_STATE_OVERRIDE="$dir/state" \
+    "$BOUNCE" ex1 "$URL" "$comment" 2>&1)
+}
+
 closed() {  # <dir>
   grep -q '^pr close ' "$1/gh.log" 2>/dev/null
 }
@@ -96,6 +102,16 @@ test_plain_project_writes_no_label() {
   pass "a project without .foreman.local closes the PR and writes no label"
 }
 
+test_relative_comment_file_from_home() {
+  local dir out rc
+  dir=$(make_case relative 'in-progress')
+  out=$(run_bounce_from_home "$dir" comment.md); rc=$?
+  expect_code 0 "$rc" "a relative comment path from the caller's directory should succeed: $out"
+  grep -qx "pr close $URL --comment Bounced: the verify gate was weakened in tests/test_x.py." "$dir/gh.log" \
+    || fail "the relative-path comment body must reach gh pr close: $(cat "$dir/gh.log")"
+  pass "a relative comment path from the caller's directory reaches gh pr close"
+}
+
 test_refusals_close_nothing() {
   local dir out rc
   dir=$(make_case wrong-head 'in-progress' executor captain OPEN fm/other)
@@ -117,6 +133,12 @@ test_refusals_close_nothing() {
   expect_code 1 "$rc" "an empty comment must be refused"
   ! closed "$dir" || fail "an empty comment must close nothing"
 
+  dir=$(make_case missing-comment 'in-progress')
+  out=$(run_bounce "$dir" "$URL" "$dir/missing.md"); rc=$?
+  expect_code 1 "$rc" "a missing comment must be refused"
+  assert_contains "$out" "the review comment file '$dir/missing.md' is missing or empty" "the missing-file refusal remains intact"
+  ! closed "$dir" || fail "a missing comment must close nothing"
+
   dir=$(make_case ship-task 'in-progress' ship)
   out=$(run_bounce "$dir"); rc=$?
   expect_code 1 "$rc" "a ship task must be refused"
@@ -134,6 +156,7 @@ test_refusals_close_nothing() {
 test_first_bounce_replans
 test_second_bounce_escalates
 test_plain_project_writes_no_label
+test_relative_comment_file_from_home
 test_refusals_close_nothing
 
 # Closing and metadata publication precede optional label updates.
