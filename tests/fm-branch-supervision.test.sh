@@ -190,6 +190,11 @@ test_branch_prompt_refills_only_under_away_authority() {
   assert_contains "$away_spawn" \
     'a ship is `bin/fm-spawn.sh <id> projects/<project> --mode <mode> --yolo off`, taking `<mode>` from the brief'"'"'s `Delivery contract: mode=` line' \
     "away refill does not name the ship spawn form with mode and yolo"
+  # One teardown can clear several items; live, the branch dispatched one and
+  # silently dropped the other, so every listed row must be accounted for.
+  assert_contains "$away_spawn" \
+    'Handle every row `ready` lists in that same wake, not just the first: each one is either spawned or named in a visible outcome, with silent false, giving the reason it was held (the words do not call for it, the spend cap is reached, or a doubt below), so no ready item waits silently for a later wake.' \
+    "away refill lets a second ready item from one teardown drop silently"
   assert_contains "$away_spawn" \
     'If the words call for continuing work but no dispatchable item exists while lanes are free, record a visible outcome saying the fleet is idle, with silent false, so the return brief shows it.' \
     "away refill permits a silent idle fleet despite continuing-work instructions"
