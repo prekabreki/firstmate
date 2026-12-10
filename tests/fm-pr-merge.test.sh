@@ -5806,36 +5806,32 @@ test_bounced_pr_rebinding() {
   local scenario case_dir head head_repo old url branch rc expected
   old=https://github.com/example/repo/pull/99
   url=https://github.com/example/repo/pull/216
-  for scenario in accepted custom-branch legacy-branch no-record other-record open merged wrong-branch fork-head deleted-fork unreadable malformed; do
+  for scenario in accepted no-record other-record open merged wrong-branch fork-head deleted-fork unreadable malformed; do
     case_dir=$(make_case "bounce-rebind-$scenario")
     head=$(git -C "$case_dir/wt" rev-parse HEAD)
     add_gh_mocks "$case_dir" "$head"
     branch=fm/task-x1
-    [ "$scenario" != custom-branch ] || branch=feature/task-x1
-    printf 'pr=%s\nbranch=%s\n' "$old" "$branch" >> "$case_dir/state/task-x1.meta"
+    printf 'pr=%s\n' "$old" >> "$case_dir/state/task-x1.meta"
     case "$scenario" in
       no-record) ;;
       other-record) printf 'executor_bounced_pr=https://github.com/example/repo/pull/98\n' >> "$case_dir/state/task-x1.meta" ;;
       *) printf 'executor_bounced_pr=%s\n' "$old" >> "$case_dir/state/task-x1.meta" ;;
     esac
     head_repo='"headRepositoryOwner":{"login":"example"},"headRepository":{"name":"repo"}'
+    head_repo=$(printf '"headRefName":"%s",%s' "$branch" "$head_repo")
     printf '{"state":"CLOSED","mergedAt":null,%s}\n' "$head_repo" > "$case_dir/bound-pr.json"
-    printf '{"headRefName":"%s",%s}\n' "$branch" "$head_repo" > "$case_dir/replacement-branch.json"
+    printf '{%s}\n' "$head_repo" > "$case_dir/replacement-branch.json"
     case "$scenario" in
       open) printf '{"state":"OPEN","mergedAt":null,%s}\n' "$head_repo" > "$case_dir/bound-pr.json" ;;
       merged) printf '{"state":"MERGED","mergedAt":"2026-01-01T00:00:00Z",%s}\n' "$head_repo" > "$case_dir/bound-pr.json" ;;
-      wrong-branch) printf '{"headRefName":"fm/other",%s}\n' "$head_repo" > "$case_dir/replacement-branch.json" ;;
+      wrong-branch) printf '{"headRefName":"fm/other","headRepositoryOwner":{"login":"example"},"headRepository":{"name":"repo"}}\n' > "$case_dir/replacement-branch.json" ;;
       fork-head) printf '{"headRefName":"%s","headRepositoryOwner":{"login":"someone"},"headRepository":{"name":"repo"}}\n' "$branch" > "$case_dir/replacement-branch.json" ;;
-      deleted-fork) printf '{"state":"CLOSED","mergedAt":null,"headRepositoryOwner":null,"headRepository":null}\n' > "$case_dir/bound-pr.json" ;;
+      deleted-fork) printf '{"state":"CLOSED","mergedAt":null,"headRefName":"%s","headRepositoryOwner":null,"headRepository":null}\n' "$branch" > "$case_dir/bound-pr.json" ;;
       unreadable) rm "$case_dir/bound-pr.json" ;;
       malformed) printf '{"state":"CLOSED",%s}\n' "$head_repo" > "$case_dir/bound-pr.json" ;;
     esac
-    if [ "$scenario" = legacy-branch ]; then
-      grep -v '^branch=' "$case_dir/state/task-x1.meta" > "$case_dir/meta-without-branch"
-      cat "$case_dir/meta-without-branch" > "$case_dir/state/task-x1.meta"
-    fi
     expected=1
-    case "$scenario" in accepted|custom-branch|legacy-branch) expected=0 ;; esac
+    case "$scenario" in accepted) expected=0 ;; esac
     set +e
     run_pr_merge "$case_dir" task-x1 "$url" > "$case_dir/stdout" 2> "$case_dir/stderr"
     rc=$?
@@ -5850,7 +5846,7 @@ test_bounced_pr_rebinding() {
       assert_grep "pr=$old" "$case_dir/state/task-x1.meta" "refusal must retain bound identity"
     fi
   done
-  pass "fm-pr-merge rebinds only a recorded closed-unmerged bounce on the same head repository and task branch"
+  pass "fm-pr-merge rebinds only a recorded closed-unmerged bounce on the bound PR's own head"
 }
 
 test_bounced_pr_rebinding
