@@ -181,6 +181,16 @@ test_dispatch_entry_scopes_rows_and_renders_the_away_tail() {
   assert_contains "$out" "    merge nothing" "an unreadable preference file must not cost the wake its read-back"
   out=$(printf 'signal: demo.status\n' | FM_HOME="$home" node "$DISPATCH" wake-prompt --report 'the bin/fm-branch-report.sh command' --mirror-file /dev/null)
   assert_not_contains "$out" "STANDING PREFERENCES" "an attended wake prompt must carry no preference pointer"
+  out=$(printf 'signal: demo.status\n' | FM_HOME="$home" node "$DISPATCH" wake-prompt --report 'the bin/fm-branch-report.sh command' --away --readback-file "$home/readback")
+  assert_not_contains "$out" "away-standing-dispatch" "an away tail without the opt-in flag must carry no standing-dispatch clause"
+  mkdir -p "$home/config"
+  : > "$home/config/away-standing-dispatch"
+  out=$(printf 'signal: demo.status\n' | FM_HOME="$home" node "$DISPATCH" wake-prompt --report 'the bin/fm-branch-report.sh command' --away --readback-file "$home/readback")
+  assert_contains "$out" "This home enables config/away-standing-dispatch" "an away tail with the opt-in flag must carry the standing-dispatch clause"
+  assert_contains "$out" "are $home/data/captain.md and $home/data/captain-shared.md." "the standing-dispatch flag must preserve both preference pointers in the same away tail"
+  assert_contains "$out" "\"Never by analogy\" do not forbid it" "the clause must lift the analogy limit for the standing-order dispatch"
+  assert_contains "$out" "    merge nothing" "the flagged tail must still carry the record's read-back verbatim"
+  rm -f "$home/config/away-standing-dispatch"
   pass "dispatch entry: the host reads branch eligibility, the offer rule, and the wake prompt from the Pi branch's own owner"
 }
 
