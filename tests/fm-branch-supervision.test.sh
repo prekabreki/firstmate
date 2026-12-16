@@ -231,7 +231,7 @@ test_branch_prompt_dispatches_dated_standing_hold_only_under_the_opt_in_key() {
     "Treat this as the same guarded dispatch pass as the queued-work refill above: account for an item once, and never launch a second run already launched in that wake." \
     "standing scouts and queued refill must share one guarded dispatch pass"
   assert_contains "$on" \
-    "Leave the hold itself in place until that re-hold, merge nothing because of that order, and dispatch no other new work." \
+    "Leave the hold itself in place until that re-hold, merge nothing because of that order, and dispatch no other new work because of that order." \
     "branch prompt lets the standing-order dispatch merge or start other new work"
   assert_contains "$on" \
     'Report that dispatch in the outcome, and do not open the summary with "per your away instructions:" because the words did not name it.' \
