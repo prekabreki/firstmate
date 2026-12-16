@@ -608,6 +608,7 @@ The captain's away words are the whole mandate for action:
 
 The captain's standing preferences still apply while away, but only to decisions: one they explicitly delegate to firstmate is decided through `bin/fm-send.sh --resolve-key`, and they never authorize a merge, spawn, discard, credential, or destructive, irreversible, or security-sensitive action.
 `bin/fm-branch-prompt.sh` "Postures" owns those execution rules.
+Only a home with `config/away-standing-dispatch` ([configuration](configuration.md#away-standing-order-dispatch-configaway-standing-dispatch)) gets the one standing-order scout dispatch that owner also names, which only an explicit refusal in the away words cancels; words that merely name other work do not, and a current explicit captain instruction outranks the order.
 It requires every action taken under the words to open its outcome summary with "per your away instructions:", and every decision taken under a standing preference with "per your standing preferences:", which the return brief lists under its own label.
 
 Each relocated script keeps its own gate, enforcing exactly what a script can check without reading words:

@@ -124,7 +124,10 @@ make_treehouse_fakebin() {  # <dir> -> echoes fakebin dir
   cat > "$fb/treehouse" <<'SH'
 #!/usr/bin/env bash
 set -u
-printf '{"tool":"treehouse","args":"%s","cwd":"%s"}\n' "$*" "$PWD" >> "${FM_T3_TREEHOUSE_LOG:?}"
+# Record the subcommand structurally: a root path or a get argument named
+# "status" must never make an allocation look like a read-only query.
+case "${1:-}" in --root) subcommand=${3:-} ;; *) subcommand=${1:-} ;; esac
+printf '{"tool":"treehouse","subcommand":"%s","args":"%s","cwd":"%s"}\n' "$subcommand" "$*" "$PWD" >> "${FM_T3_TREEHOUSE_LOG:?}"
 case "${1:-}" in
   get)
     # FM_T3_TREEHOUSE_GET_WORLD changes the fake T3 world while the slot is
@@ -1284,7 +1287,7 @@ test_spawn_codex_refuses_tracked_codex_config() {
   assert_contains "$out" ".codex/config.toml" "the refusal must name the tracked file"
   assert_contains "$out" "[shell_environment_policy]" "the refusal must name the policy table"
   [ -z "$(t3_dispatch_types)" ] || fail "the refusal must come before any T3 mutation, got '$(t3_dispatch_types)'"
-  [ "$(t3_log_line_of 'r.tool === "treehouse"')" -eq 0 ] || fail "the refusal must come before the slot is leased"
+  [ "$(t3_log_line_of 'r.tool === "treehouse" && r.subcommand !== "status"')" -eq 0 ] || fail "the refusal must come before any Treehouse call except read-only status"
   assert_absent "$state/$id.meta" "a refused spawn records nothing"
   pass "fm-spawn.sh --backend t3code codex: refuses to overwrite a project's tracked .codex/config.toml before any mutation"
 }
@@ -1404,7 +1407,7 @@ test_spawn_claude_refuses_tracked_claude_local_md() {
   expect_code 1 "$rc" "a claude t3code spawn must refuse a project that tracks CLAUDE.local.md"$'\n'"$out"
   assert_contains "$out" "tracks CLAUDE.local.md" "the refusal must name the tracked file"
   [ -z "$(t3_dispatch_types)" ] || fail "the refusal must come before any T3 mutation, got '$(t3_dispatch_types)'"
-  [ "$(t3_log_line_of 'r.tool === "treehouse"')" -eq 0 ] || fail "the refusal must come before the slot is leased"
+  [ "$(t3_log_line_of 'r.tool === "treehouse" && r.subcommand !== "status"')" -eq 0 ] || fail "the refusal must come before any Treehouse call except read-only status"
   assert_absent "$state/$id.meta" "a refused spawn records nothing"
   pass "fm-spawn.sh --backend t3code claude: refuses to overwrite a project's tracked CLAUDE.local.md before any mutation"
 }
@@ -1859,7 +1862,7 @@ test_spawn_refuses_launch_settings_t3_cannot_honor() {  # <config-file> <content
   expect_code 1 "$rc" "a t3code $harness spawn must refuse config/$file=$content"$'\n'"$out"
   assert_contains "$out" "$expect" "the refusal must name config/$file"
   [ -z "$(t3_dispatch_types)" ] || fail "the refusal must come before any T3 mutation, got '$(t3_dispatch_types)'"
-  [ "$(t3_log_line_of 'r.tool === "treehouse"')" -eq 0 ] || fail "the refusal must come before the slot is leased"
+  [ "$(t3_log_line_of 'r.tool === "treehouse" && r.subcommand !== "status"')" -eq 0 ] || fail "the refusal must come before any Treehouse call except read-only status"
   assert_absent "$CASE_DIR/state/$id.meta" "a refused spawn records nothing"
   pass "fm-spawn.sh --backend t3code $harness: refuses config/$file=$content it cannot honor before any mutation"
 }
@@ -1888,7 +1891,7 @@ test_spawn_refuses_raw_launch_command() {
   expect_code 1 "$rc" "a t3code spawn must refuse a raw launch command"$'\n'"$out"
   assert_contains "$out" "backend=t3code cannot run a raw launch command" "the refusal must name the raw launch command"
   [ -z "$(t3_dispatch_types)" ] || fail "the refusal must come before any T3 mutation, got '$(t3_dispatch_types)'"
-  [ "$(t3_log_line_of 'r.tool === "treehouse"')" -eq 0 ] || fail "the refusal must come before the slot is leased"
+  [ "$(t3_log_line_of 'r.tool === "treehouse" && r.subcommand !== "status"')" -eq 0 ] || fail "the refusal must come before any Treehouse call except read-only status"
   assert_absent "$CASE_DIR/state/$id.meta" "a refused spawn records nothing"
   pass "fm-spawn.sh --backend t3code: refuses a raw launch command before any mutation"
 }

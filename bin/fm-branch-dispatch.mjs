@@ -37,6 +37,8 @@
 //     tail's fixed unavailable notice instead. The away tail also names the
 //     captain-preference files read from the data directory below; a missing
 //     or unreadable file is no preferences.
+//     The tail names the opt-in standing-order dispatch only when this home has
+//     config/away-standing-dispatch (docs/configuration.md).
 //
 // The state directory is FM_STATE_OVERRIDE, else $FM_HOME/state, else the
 // repository's own state/; the data directory is FM_DATA_OVERRIDE, else
@@ -67,6 +69,12 @@ function dataDir() {
   if (process.env.FM_DATA_OVERRIDE) return process.env.FM_DATA_OVERRIDE;
   const home = process.env.FM_HOME || process.env.FM_ROOT_OVERRIDE || root;
   return path.join(home, "data");
+}
+
+function configDir() {
+  if (process.env.FM_CONFIG_OVERRIDE) return process.env.FM_CONFIG_OVERRIDE;
+  const home = process.env.FM_HOME || process.env.FM_ROOT_OVERRIDE || root;
+  return path.join(home, "config");
 }
 
 function scopeLines(scope, heartbeat) {
@@ -134,7 +142,7 @@ if (command === "scope") {
     }
   }
   const tail = away
-    ? dispatch.awayPostureTailFor(readOptional(readbackFile), dispatch.standingPreferencesFor(dataDir()))
+    ? dispatch.awayPostureTailFor(readOptional(readbackFile), dispatch.standingPreferencesFor(dataDir()), dispatch.awayStandingDispatchEnabled(configDir()))
     : "";
   process.stdout.write(`${dispatch.branchWakePrompt(message, report, tail, mirror)}\n`);
 } else {

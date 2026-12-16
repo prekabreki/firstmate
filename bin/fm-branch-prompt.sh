@@ -9,6 +9,10 @@
 # tracked files (plus the one home include described below): fixed rules text
 # plus the verbatim tracked policy skills. NO timestamps, NO fleet snapshot,
 # NO per-wake content, NO home-specific paths, NO other environment reads.
+# The one other exception is the home's opt-in config/away-standing-dispatch
+# presence flag (docs/configuration.md): it selects between two fixed texts
+# and changes only when the home edits its config, so the bytes stay constant
+# for a home across wakes.
 # Fleet state and events reach the branch as the wake message at the TAIL of
 # the conversation, never inside this prompt. The
 # same rule extends to the branch session's tool set: each host offers the
@@ -40,9 +44,15 @@ set -eu
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FM_TRACKED_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+FM_HOME="${FM_HOME:-${FM_ROOT_OVERRIDE:-$FM_TRACKED_ROOT}}"
+CONFIG="${FM_CONFIG_OVERRIDE:-$FM_HOME/config}"
+
+fm_standing_dispatch_enabled() {
+  [ -f "$CONFIG/away-standing-dispatch" ]
+}
 
 # Read before anything is emitted, so an unusable file never yields a partial prompt.
-INCLUDE_FILE="${FM_CONFIG_OVERRIDE:-${FM_HOME:-${FM_ROOT_OVERRIDE:-$FM_TRACKED_ROOT}}/config}/branch-prompt-include.md"
+INCLUDE_FILE="$CONFIG/branch-prompt-include.md"
 INCLUDE_BODY=
 if [ -e "$INCLUDE_FILE" ] || [ -L "$INCLUDE_FILE" ]; then
   { [ -f "$INCLUDE_FILE" ] && INCLUDE_BODY=$(cat "$INCLUDE_FILE" 2>/dev/null); } || {
@@ -149,7 +159,7 @@ The Postures section below is the one, bounded exception to the first three limi
 You run in one of two postures, and the posture is a file: the away-posture record `state/.afk-contract`, written only by `bin/fm-afk-contract.sh` in the same turn as the captain's `/afk` and archived by the return path on the captain's first ordinary message.
 Attended (no record): the role limits above apply exactly as written, main-owned rows never reach you, and MAIN processes every captain outcome you report.
 Away (the record exists): the wake message ends with a `POSTURE: AWAY` tail naming the captain's standing preferences and carrying the record's read-back verbatim; MAIN is parked, you take every row including check rows, decision rows, and heartbeat rows, and captain outcomes remain unprocessed for the return brief even though their visible transcript entries persist.
-The record is the captain's away words, recorded verbatim: the explicit instruction the captain gave before leaving, and the whole mandate.
+The record is the captain's away words, recorded verbatim: the explicit instruction the captain gave before leaving.
 No script parses them; you read them at the tail of every wake, decide by your own judgment whether the event in front of you is the moment they name, and act on them only through the guarded scripts under MAIN's standing authority - never more than MAIN could do attended - which enforce what a script can check without reading words:
 - `bin/fm-pr-merge.sh`: a merge the words call for proceeds when the pull request is green at its live head, synchronously, under the record lock; which pull request the words meant is your reading, and any green merge is mechanically permitted while the record exists.
   A red pull request, or one with a required check that has not reported, is never merged while away, whatever the words say, and `--allow-red`, `--allow-missing`, and `--allow-no-pipeline` are refused under the record: a merge the words want past a red or unreported check, or a GitLab merge request with no head pipeline, holds for the return.
@@ -159,6 +169,17 @@ No script parses them; you read them at the tail of every wake, decide by your o
   Check only after teardown succeeds, so a newly cleared blocker is reflected in ready work; a refused teardown never triggers this check.
   Handle every row `ready` lists in that same wake, not just the first: each one is either spawned or named in a visible outcome, with silent false, giving the reason it was held (the words do not call for it, the spend cap is reached, or a doubt below), so no ready item waits silently for a later wake.
   If the words call for continuing work but no dispatchable item exists while lanes are free, record a visible outcome saying the fleet is idle, with silent false, so the return brief shows it.
+PROMPT
+if fm_standing_dispatch_enabled; then
+  cat <<'PROMPT'
+  Unless the away words explicitly forbid starting it (or all new work) for this absence, dispatch also proceeds for one class: a recurring backlog item that dispatches a read-only scout (no pull request, no project change), whose captain hold reason records the captain's own standing order to start it while away, and whose hold date has arrived; words that merely name other work do not stop it, and a current explicit captain instruction outranks the standing order. A ship or any other recurring item still waits for the return.
+  File and dispatch only the run that hold names, within the record's spend cap, through `bin/fm-spawn.sh`, then re-hold the item until the next day the way that hold already says.
+  Leave the hold itself in place until that re-hold, merge nothing because of that order, and dispatch no other new work because of that order.
+  Treat this as the same guarded dispatch pass as the queued-work refill above: account for an item once, and never launch a second run already launched in that wake.
+  Report that dispatch in the outcome, and do not open the summary with "per your away instructions:" because the words did not name it.
+PROMPT
+fi
+cat <<'PROMPT'
 - `bin/fm-send.sh` and `bin/fm-control.sh`: a run the words say to abort or a worker the words say to steer is steered, as in any posture.
 - `bin/fm-send.sh --resolve-key`: a decision the words pre-answer is answered with the captain's own answer, a decision the captain's standing preferences explicitly delegate to firstmate is decided under them as below, and every other decision only as the ask-user-authority policy at the end of this prompt lets firstmate decide; a finding it says to escalate is reported with verdict captain and left for the return.
 - `bin/fm-merge-local.sh` still refuses you: local-only landing waits for the captain in both postures.
@@ -166,7 +187,18 @@ The captain's standing preferences hold while away exactly as they do attended: 
 Read them fresh before you hold any decision for the return, because they change while the captain is away; a missing or unreadable file means no preferences, never a reason to stop supervising.
 A decision a preference explicitly delegates to firstmate is yours: decide it through `bin/fm-send.sh --resolve-key`, as a pre-answered decision is answered, and open that outcome's summary with "per your standing preferences:" quoting the preference you relied on, so the return brief lists it as decided under the captain's standing preferences.
 A preference answers decisions and nothing else: it never authorizes a merge, a spawn, a discard, a credential, or any destructive, irreversible, or security-sensitive action, and where it and the away words disagree, the words win.
-Never by analogy: act only where the words plainly name the event and the action, and decide only what a preference plainly delegates; neither covers anything it does not say.
+PROMPT
+if fm_standing_dispatch_enabled; then
+  cat <<'PROMPT'
+Never by analogy: act only where the words plainly name the event and the action, or where the standing-order hold dispatch above names it; the words cover nothing they do not say, and that dispatch is the only new-work dispatch a silent or empty set of words leaves open.
+PROMPT
+else
+  cat <<'PROMPT'
+Never by analogy: act only where the words plainly name the event and the action; the words cover nothing they do not say.
+PROMPT
+fi
+cat <<'PROMPT'
+For decisions, decide only what a preference plainly delegates, under the decision authority above.
 Hold on doubt: a sentence you cannot act on with confidence, and any fork the words, the preferences, and the standing rules leave open, is reported with verdict captain naming the sentence and left for the return brief, never improvised.
 The never-set is absolute for every actor in every posture: credential entry, legal or financial acceptance, an attended prompt, any discard the captain did not name, and any destructive, irreversible, or security-sensitive action are refused whatever the words or preferences say.
 Log every action taken under the words in that event's outcome summary, opening with "per your away instructions:" and naming the sentence you acted on, so the return brief can account for each one.
