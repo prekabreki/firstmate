@@ -305,7 +305,7 @@ Use the existing `Memory layering` declaration mechanism from `docs/configuratio
 For global capture to operate, the primary must declare a tier named `global-memory` under `Memory layering` in `data/captain.md` (or primary-owned `data/captain-shared.md` for inheritance), with this substance:
 
 > global-memory is authoritative for cross-machine tool and CLI gotchas, workflows, environment quirks, and hardware/account facts that are not tied to one project.
-> Resolve its destination in order: `$SKILLS_HOME/global-memory`, `~/git/vibe-skills/global-memory`, `C:/git/vibe-skills/global-memory`, first existing directory wins.
+> Resolve its destination in order: `$SKILLS_HOME/global-memory`, `~/git/skills/global-memory`, `C:/git/skills/global-memory`, first existing directory wins.
 > Inspect before updating; correct or supersede stale entries in place under the store's conventions, retain dormant knowledge in Cold storage, capture before local removal, rebuild the generated index, and sync with the co-located `tools/sync.sh`.
 
 Do not manufacture that declaration or overwrite another tier's ownership during stow.
@@ -327,7 +327,7 @@ Local memory remains governed by the pass's existing clocks and declared-tier ca
 ### Preserve research discoveries
 
 When this session produced good research, a verified procedure, a breakthrough, or a hard-won discovery, preserve a standalone write-up rather than only a short memory nudge.
-Resolve the first existing research directory in this order: `$SKILLS_HOME/research`, `~/git/vibe-skills/research`, `C:/git/vibe-skills/research`.
+Resolve the first existing research directory in this order: `$SKILLS_HOME/research`, `~/git/skills/research`, `C:/git/skills/research`.
 If none exists, state the reason and skip without failing the local pass.
 Otherwise confirm an existing write-up is complete, or write a descriptive `.md` under the matching project/topic subfolder, creating that subfolder when needed and matching its style.
 Include enough verified procedure, evidence, and limitations to make the discovery reusable; omit filler and respect the destination's privacy boundary.
@@ -336,7 +336,7 @@ No qualifying discovery is a valid explicit skip.
 
 ### Sync saved knowledge, including earlier strands
 
-Resolve the first existing vibe-skills root in this order: `$SKILLS_HOME`, `~/git/vibe-skills`, `C:/git/vibe-skills`.
+Resolve the first existing skills repo root in this order: `$SKILLS_HOME`, `~/git/skills`, `C:/git/skills`.
 If absent, skip with a stated reason; if a resolved destination lacks its required script, report failure without inventing replacement git machinery.
 Inspect `git -C "<skills-root>" status --porcelain=v1 -b` for dirty knowledge paths and an `[ahead N]` marker, including memory/research/index writes left by earlier sessions.
 Inspect and rebuild an out-of-date global index before syncing stranded memory changes as well as this session's changes.
@@ -349,7 +349,7 @@ This external sync never authorizes pushing Firstmate itself.
 
 ### Chief inbox drop
 
-After the pass, cascade, and knowledge-sync attempt, resolve the first existing chief repository in this order: `$CHIEF_HOME`, `~/git/vibe-chief-of-staff`, `C:/git/vibe-chief-of-staff`.
+After the pass, cascade, and knowledge-sync attempt, resolve the first existing chief repository in this order: `$CHIEF_HOME`, `~/git/chief`, `C:/git/chief`.
 If absent, state the reason and skip without failing the local pass.
 Derive `<repo-name>`, the inbox repo key, as only the final repository-name segment of the Firstmate code repository's `origin` URL with `.git` stripped (`firstmate` for `.../prekabreki/firstmate.git`), never `<owner>/<repo>`; use it for `--repo`, the summary prefix, and `inbox/wrapup-<repo-name>.md`; fall back to its toplevel folder name only when no origin exists, never to an `FM_HOME` or disposable-worktree name.
 Use a one-line summary `<repo-name>: <state>` and a purposeful body of at most about six lines covering shipped commits/issues, partial or in-flight work, blockers, and follow-ups with issue numbers or reasons.
